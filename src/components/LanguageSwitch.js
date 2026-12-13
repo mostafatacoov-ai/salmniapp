@@ -14,6 +14,7 @@ export function LanguageSwitch({ className, compact = false }) {
     document.cookie = `lang=${next}; path=/; max-age=31536000; samesite=lax`;
     const rest = pathname.replace(/^\/(ar|en)(?=\/|$)/, "");
     // Full reload so the page direction (RTL/LTR) and fonts switch cleanly.
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign(`/${next}${rest}${window.location.search}`);
   };
 

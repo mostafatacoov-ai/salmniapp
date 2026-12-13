@@ -64,6 +64,8 @@ function useIsActive() {
 
 async function logout(lang) {
   await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+  // Full reload on purpose: drops every cached signed-in page from the client router.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign(`/${lang}/login`);
 }
 
