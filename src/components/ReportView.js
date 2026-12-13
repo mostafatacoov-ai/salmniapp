@@ -45,7 +45,7 @@ export function ReportView({ report, showPhase = false, compact = false, project
         {t("reports.inspectedBy", { name: report.advisorId?.name || "—" })}
       </p>
 
-      {report.notes && <p className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{report.notes}</p>}
+      {report.notes && <p dir="auto" className="mt-3 whitespace-pre-wrap text-sm leading-relaxed text-slate-700">{report.notes}</p>}
 
       {!compact && report.checklist?.length > 0 && (
         <div className="mt-3">

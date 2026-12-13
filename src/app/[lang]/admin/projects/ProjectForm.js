@@ -55,7 +55,8 @@ function withCurrent(list, current, disabledLabel, formatName = (u) => u.name) {
   return [{ ...current, _inactiveLabel: `${formatName(current)} (${disabledLabel})` }, ...list];
 }
 
-export function ProjectFormFields({ form, setForm, people, currentProject, feePercent, withPhases, feeLocked }) {
+// `lockClient`: the client is fixed (a project created from that client's request).
+export function ProjectFormFields({ form, setForm, people, currentProject, feePercent, withPhases, feeLocked, lockClient }) {
   const { t, lang } = useT();
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const value = Number(form.totalContractValue) || 0;
@@ -99,7 +100,7 @@ export function ProjectFormFields({ form, setForm, people, currentProject, feePe
             ) : null
           }
         >
-          <Select id="p-client" required value={form.clientId} onChange={set("clientId")}>
+          <Select id="p-client" required value={form.clientId} onChange={set("clientId")} disabled={lockClient}>
             <option value="">{t("common.select")}</option>
             {clients.map((u) => (
               <option key={u._id} value={u._id}>

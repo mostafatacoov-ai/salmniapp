@@ -2,11 +2,12 @@ import { CheckCircle2, FileCheck2, FolderKanban, Hourglass, Mail, Phone, Wallet 
 import { requirePageUser } from "@/lib/auth";
 import { getDictionary } from "@/lib/dictionaries";
 import { createT } from "@/lib/i18n";
-import { listActivity, listProjects, listReports } from "@/lib/data";
+import { listActivity, listProjectRequests, listProjects, listReports } from "@/lib/data";
 import { getSettings } from "@/lib/settings";
 import { formatMoney, formatNumber } from "@/lib/format";
 import { ActivityFeed } from "@/components/ActivityFeed";
 import { ProjectListCard } from "@/components/ProjectCards";
+import { ClientRequestList, RequestProjectButton } from "@/components/ProjectRequests";
 import { ReportView } from "@/components/ReportView";
 import { Alert, Button, Card, CardHeader, EmptyState, PageHeader, Stat } from "@/components/ui";
 
@@ -19,11 +20,13 @@ export default async function ClientDashboard({ params }) {
   const { lang } = await params;
   const user = await requirePageUser(lang, ["CLIENT"]);
   const t = createT(await getDictionary(lang));
-  const [projects, reports, activity, settings] = await Promise.all([
+  const [projects, reports, activity, settings, recentRequests] = await Promise.all([
     listProjects(user),
     listReports(user, { limit: 3 }),
     listActivity(user, 8),
     getSettings(),
+    // Requests still under review, plus ones decided in the last 30 days.
+    listProjectRequests(user, { recentDays: 30 }),
   ]);
 
   const live = projects.filter((p) => p.status !== "CANCELLED");
@@ -36,7 +39,11 @@ export default async function ClientDashboard({ params }) {
 
   return (
     <>
-      <PageHeader title={t("client.dashboard.title", { name: user.name.split(" ")[0] })} subtitle={t("client.dashboard.subtitle")} />
+      <PageHeader
+        title={t("client.dashboard.title", { name: user.name.split(" ")[0] })}
+        subtitle={t("client.dashboard.subtitle")}
+        actions={projects.length > 0 && <RequestProjectButton />}
+      />
 
       {unnotified.length > 0 && (
         <Alert tone="amber" icon={Wallet} title={t("client.feeDueTitle")} className="mb-6">
@@ -54,24 +61,31 @@ export default async function ClientDashboard({ params }) {
             title={t("client.noProjectsTitle")}
             text={t("client.noProjectsText")}
             action={
-              (settings.supportPhone || settings.supportEmail) && (
-                <div className="flex flex-wrap justify-center gap-2">
-                  {settings.supportPhone && (
-                    <Button href={`tel:${settings.supportPhone}`} variant="secondary">
-                      <Phone className="size-4" /> <span dir="ltr">{settings.supportPhone}</span>
-                    </Button>
-                  )}
-                  {settings.supportEmail && (
-                    <Button href={`mailto:${settings.supportEmail}`} variant="secondary">
-                      <Mail className="size-4" /> {settings.supportEmail}
-                    </Button>
-                  )}
-                </div>
-              )
+              <div className="flex flex-wrap justify-center gap-2">
+                <RequestProjectButton />
+                {settings.supportPhone && (
+                  <Button href={`tel:${settings.supportPhone}`} variant="secondary">
+                    <Phone className="size-4" /> <span dir="ltr">{settings.supportPhone}</span>
+                  </Button>
+                )}
+                {settings.supportEmail && (
+                  <Button href={`mailto:${settings.supportEmail}`} variant="secondary">
+                    <Mail className="size-4" /> {settings.supportEmail}
+                  </Button>
+                )}
+              </div>
             }
           />
         </Card>
-      ) : (
+      ) : null}
+
+      {recentRequests.length > 0 && (
+        <div className={projects.length ? "mb-6" : "mt-6"}>
+          <ClientRequestList requests={recentRequests} lang={lang} />
+        </div>
+      )}
+
+      {projects.length > 0 && (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Stat label={t("client.stats.projects")} value={formatNumber(live.length, lang)} icon={FolderKanban} href={`/${lang}/client/projects`} />

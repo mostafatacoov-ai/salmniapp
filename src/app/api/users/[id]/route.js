@@ -6,6 +6,9 @@ import User from "@/lib/models/User";
 import Project from "@/lib/models/Project";
 import Report from "@/lib/models/Report";
 import Milestone from "@/lib/models/Milestone";
+import { deleteFiles } from "@/lib/files";
+import ProjectRequest from "@/lib/models/ProjectRequest";
+import Activity from "@/lib/models/Activity";
 
 export const PATCH = route(async (request, { params }) => {
   const admin = await requireApiUser("ADMIN");
@@ -76,6 +79,12 @@ export const DELETE = route(async (_request, { params }) => {
   }
 
   await Milestone.updateMany({ advisorId: user._id }, { $unset: { advisorId: 1, scheduledFor: 1 } });
+  // Their open or declined project requests (and attached contracts) go with the account.
+  const requests = await ProjectRequest.find({ clientId: user._id }).select("contract").lean();
+  await deleteFiles(requests.map((r) => r.contract?.fileId));
+  await ProjectRequest.deleteMany({ clientId: user._id });
+  // Their sign-up and request entries in the activity feed (no project) go too.
+  await Activity.deleteMany({ actorId: user._id, projectId: null });
   await user.deleteOne();
   return json({ ok: true });
 });

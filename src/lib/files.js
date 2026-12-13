@@ -82,6 +82,14 @@ export function fileStream(id) {
   return Readable.toWeb(stream);
 }
 
+// Hands a project request's contract over to the project created from it.
+export async function moveFileToProject(fileId, projectId) {
+  await mongoose.connection.db.collection("files.files").updateOne(
+    { _id: new mongoose.Types.ObjectId(String(fileId)) },
+    { $set: { "metadata.projectId": projectId, "metadata.kind": "contract" }, $unset: { "metadata.requestId": 1 } }
+  );
+}
+
 export async function deleteFiles(ids) {
   const b = bucket();
   for (const id of ids.filter(Boolean)) {

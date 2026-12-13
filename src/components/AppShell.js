@@ -13,6 +13,7 @@ import {
   FolderKanban,
   Hammer,
   Home,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Route,
@@ -31,6 +32,7 @@ const NAV = {
   ADMIN: [
     { key: "dashboard", href: "/admin", icon: LayoutDashboard, exact: true },
     { key: "projects", href: "/admin/projects", icon: Briefcase },
+    { key: "requests", href: "/admin/requests", icon: Inbox },
     { key: "scheduler", href: "/admin/scheduler", icon: CalendarClock },
     { key: "users", href: "/admin/users", icon: Users },
     { key: "settings", href: "/admin/settings", icon: Settings },

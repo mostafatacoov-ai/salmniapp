@@ -9,6 +9,7 @@ import Project from "@/lib/models/Project";
 import Milestone from "@/lib/models/Milestone";
 import Report from "@/lib/models/Report";
 import Activity from "@/lib/models/Activity";
+import ProjectRequest from "@/lib/models/ProjectRequest";
 
 export const GET = route(async (_request, { params }) => {
   const user = await requireApiUser();
@@ -100,6 +101,8 @@ export const DELETE = route(async (_request, { params }) => {
     Report.deleteMany({ projectId: project._id }),
     Milestone.deleteMany({ projectId: project._id }),
     Activity.deleteMany({ projectId: project._id }),
+    // A request this project came from stays approved, without a link to a deleted project.
+    ProjectRequest.updateMany({ projectId: project._id }, { $unset: { projectId: 1 } }),
   ]);
   await deleteFiles(fileIds);
   await project.deleteOne();

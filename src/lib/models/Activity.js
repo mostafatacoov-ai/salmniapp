@@ -14,6 +14,7 @@ const activitySchema = new mongoose.Schema(
       project: { type: String },
       milestone: { type: String },
       actor: { type: String },
+      detail: { type: String },
     },
   },
   { timestamps: true }

@@ -3,6 +3,7 @@ import { registerSchema } from "@/lib/validation";
 import { hashPassword, roleHome, startSession } from "@/lib/auth";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { getSettings } from "@/lib/settings";
+import { logActivity } from "@/lib/activity";
 import User from "@/lib/models/User";
 
 // Public sign-up creates CLIENT accounts only. Staff, contractors and advisors are added by an admin.
@@ -39,6 +40,8 @@ export const POST = route(async (request) => {
     throw err;
   }
   await startSession(user);
+  // Shows on the admin dashboard so someone follows up with the new client.
+  await logActivity({ type: "CLIENT_SIGNED_UP", actor: user });
 
   return json({ user: user.toJSON(), redirect: roleHome(lang, user.role) }, { status: 201 });
 });

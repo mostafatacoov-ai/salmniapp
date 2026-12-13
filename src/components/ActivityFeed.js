@@ -8,8 +8,10 @@ import {
   FilePlus2,
   FileText,
   Hourglass,
+  Inbox,
   PartyPopper,
   RotateCcw,
+  UserPlus,
   Wallet,
   XCircle,
 } from "lucide-react";
@@ -29,6 +31,8 @@ const ICONS = {
   INSPECTION_REJECTED: [XCircle, "bg-red-50 text-red-600"],
   PROJECT_COMPLETED: [PartyPopper, "bg-emerald-50 text-emerald-600"],
   PROJECT_CANCELLED: [Ban, "bg-slate-100 text-slate-500"],
+  PROJECT_REQUESTED: [Inbox, "bg-amber-50 text-amber-600"],
+  CLIENT_SIGNED_UP: [UserPlus, "bg-primary-50 text-primary"],
 };
 
 export function ActivityFeed({ items }) {
@@ -50,6 +54,7 @@ export function ActivityFeed({ items }) {
                   project: item.meta?.project || "—",
                   milestone: item.meta?.milestone || "—",
                   actor: item.meta?.actor || "—",
+                  detail: item.meta?.detail || "—",
                 })}
               </p>
               <p className="mt-0.5 text-xs text-slate-400">{formatDateTime(item.createdAt, lang)}</p>

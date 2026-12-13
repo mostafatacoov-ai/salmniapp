@@ -15,6 +15,11 @@ export const ROLE_HOME = {
 export const PROJECT_STATUSES = ["PENDING_FEE", "IN_PROGRESS", "COMPLETED", "CANCELLED"];
 export const MILESTONE_STATUSES = ["PENDING", "READY_FOR_INSPECTION", "FIX_REQUIRED", "APPROVED"];
 export const REPORT_STATUSES = ["APPROVED", "REJECTED"];
+export const REQUEST_STATUSES = ["PENDING", "APPROVED", "DECLINED"];
+// A client can have this many project requests waiting for review at once.
+export const MAX_PENDING_REQUESTS = 5;
+// Clients who signed up this recently and have no project or request are flagged on the admin dashboard.
+export const NEW_CLIENT_DAYS = 14;
 
 export const DEFAULT_FEE_PERCENT = 5;
 

@@ -42,7 +42,8 @@
     "inspectionQueue": "Inspection queue",
     "myReports": "My reports",
     "account": "My account",
-    "logout": "Sign out"
+    "logout": "Sign out",
+    "requests": "Requests"
   },
   "roles": {
     "ADMIN": "Admin",
@@ -73,6 +74,11 @@
     "report": {
       "APPROVED": "Approved",
       "REJECTED": "Fix required"
+    },
+    "request": {
+      "PENDING": "Under review",
+      "APPROVED": "Approved",
+      "DECLINED": "Declined"
     }
   },
   "fee": {
@@ -125,7 +131,9 @@
     "WRONG_PASSWORD": "Your current password is incorrect.",
     "PASSWORD_SHORT": "Password must be at least 8 characters.",
     "PASSWORD_MISMATCH": "The passwords don't match.",
-    "ASSIGNED_TO_OTHER": "This inspection is assigned to another advisor."
+    "ASSIGNED_TO_OTHER": "This inspection is assigned to another advisor.",
+    "TOO_MANY_REQUESTS": "You already have several requests under review. Please wait for our reply first.",
+    "REQUEST_CLOSED": "This request has already been handled."
   },
   "notFound": {
     "title": "Page not found",
@@ -304,7 +312,9 @@
     "INSPECTION_APPROVED": "{actor} approved “{milestone}” ({project})",
     "INSPECTION_REJECTED": "{actor} found issues in “{milestone}” — fix required ({project})",
     "PROJECT_COMPLETED": "“{project}” is complete — all stages approved",
-    "PROJECT_CANCELLED": "“{project}” was cancelled"
+    "PROJECT_CANCELLED": "“{project}” was cancelled",
+    "PROJECT_REQUESTED": "{actor} requested a new project ({detail})",
+    "CLIENT_SIGNED_UP": "{actor} created a client account"
   },
   "admin": {
     "dashboard": {
@@ -326,7 +336,9 @@
       "none": "All clear — nothing needs your attention right now.",
       "notices": "{count} client payment(s) reported — confirm them",
       "unassigned": "{count} inspection(s) need an advisor",
-      "fix": "{count} stage(s) waiting for contractor fixes"
+      "fix": "{count} stage(s) waiting for contractor fixes",
+      "requests": "{count} new project request(s) waiting for your review",
+      "newClients": "{count} new client(s) signed up and have no project yet"
     },
     "projects": {
       "title": "Projects",
@@ -435,7 +447,8 @@
       "activeHint": "Disabled users can't sign in, but their history is kept.",
       "deleteTitle": "Delete user?",
       "deleteText": "{name} will be removed permanently. Users linked to projects can only be disabled.",
-      "deleted": "User deleted"
+      "deleted": "User deleted",
+      "new": "New"
     },
     "settings": {
       "title": "Settings",
@@ -488,6 +501,37 @@
         "text": "The reported transfer reference will be cleared so the client can submit a new one.",
         "button": "Dismiss notice"
       }
+    },
+    "requests": {
+      "title": "Project requests",
+      "subtitle": "Clients asking for new projects — turn a request into a project, or decline it with a reason.",
+      "tabs": {
+        "PENDING": "Under review",
+        "APPROVED": "Approved",
+        "DECLINED": "Declined",
+        "ALL": "All"
+      },
+      "empty": "No requests here.",
+      "submitted": "Sent {date}",
+      "contact": "Client contact",
+      "contractFile": "Client's contract",
+      "createProject": "Create project",
+      "createTitle": "Create a project from this request",
+      "createSubtitle": "Check the details and complete the rest — the project is linked to the client who sent the request.",
+      "defaultTitle": "{client}'s kitchen — {location}",
+      "contractAttached": "The client's contract (PDF) will be attached to the project.",
+      "workshopMatched": "Selected the contractor matching the workshop in the request: {name}.",
+      "workshopMissingTitle": "Workshop not in Salimni yet",
+      "workshopMissingText": "“{name}” isn't added as a contractor yet. Add them now, or create the project and choose the contractor later.",
+      "addWorkshop": "Add workshop as contractor",
+      "created": "Project created from the request",
+      "decline": "Decline",
+      "declineTitle": "Decline project request",
+      "declineReason": "Reason",
+      "declineHint": "The client will see this reason.",
+      "declined": "Request declined",
+      "openProject": "Open project",
+      "decidedBy": "{name} · {date}"
     }
   },
   "client": {
@@ -505,7 +549,7 @@
     "latestReports": "Latest inspection reports",
     "noReports": "Inspection reports will appear here after each advisor visit.",
     "noProjectsTitle": "No projects yet",
-    "noProjectsText": "Once you sign your kitchen contract, the Salimni team will add your project here. Questions? Contact us.",
+    "noProjectsText": "Send us your kitchen details and the Salimni team will set up your project and its stages, or contact us directly.",
     "feeDueTitle": "Advisory fee due",
     "feeDueText": "Pay the Salimni advisory fee to activate inspections for this project.",
     "feeDueSummary": "{count} project(s) waiting for the advisory fee ({amount}). Inspections start once it's paid.",
@@ -544,6 +588,42 @@
       "whyTitle": "What does the fee cover?",
       "whyText": "On-site inspection of every manufacturing stage by an independent advisor, written photo reports, and follow-up until every defect is fixed.",
       "questions": "Questions about payment?"
+    },
+    "request": {
+      "button": "Request a project",
+      "title": "Request a new project",
+      "subtitle": "Send your kitchen details and the Salimni team will contact you to set up your project.",
+      "location": "Area / city",
+      "locationPlaceholder": "e.g. Fifth Settlement, New Cairo",
+      "address": "Full address",
+      "workshopName": "Workshop or manufacturer name",
+      "workshopPhone": "Workshop phone",
+      "workshopHint": "Who will build your kitchen, if you've chosen them.",
+      "value": "Approximate contract value (EGP)",
+      "valueHint": "Approximate — Salimni's fee is based on the final contract value.",
+      "start": "Expected start date",
+      "notes": "Notes",
+      "notesPlaceholder": "Materials, measurements, or anything else we should know",
+      "contract": "Kitchen contract (PDF)",
+      "contractHint": "Optional — if you have a contract with the workshop. Up to 20 MB.",
+      "chooseFile": "Choose a PDF",
+      "removeFile": "Remove file",
+      "submit": "Send request",
+      "sent": "Request sent — we'll contact you soon",
+      "listTitle": "Project requests",
+      "listSubtitle": "Follow the status of your requests here.",
+      "submittedOn": "Sent on {date}",
+      "pendingText": "The Salimni team is reviewing your request and will contact you soon.",
+      "approvedText": "Approved — your project has been created.",
+      "openProject": "View project",
+      "declinedText": "This request was not approved.",
+      "reason": "Reason",
+      "withdraw": "Withdraw request",
+      "withdrawTitle": "Withdraw this project request?",
+      "withdrawText": "The request will be deleted and the Salimni team won't review it.",
+      "withdrawn": "Request withdrawn",
+      "workshop": "Workshop",
+      "notGiven": "—"
     }
   },
   "contractor": {

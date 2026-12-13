@@ -8,6 +8,8 @@ import Project from "./models/Project";
 import Milestone from "./models/Milestone";
 import Report from "./models/Report";
 import Activity from "./models/Activity";
+import ProjectRequest from "./models/ProjectRequest";
+import { NEW_CLIENT_DAYS } from "./constants";
 
 const PERSON = "name email phone company role";
 
@@ -149,11 +151,32 @@ export async function listReports(user, { projectId, milestoneId, advisorId, lim
 
 export async function listActivity(user, limit = 12) {
   await connectDB();
-  const filter = {};
   const ids = await scopedProjectIds(user);
-  if (ids) filter.projectId = { $in: ids };
+  // Sign-ups and project requests have no project: only admins see those.
+  const filter = ids ? { projectId: { $in: ids } } : user.role === "ADMIN" ? {} : { projectId: { $ne: null } };
   const items = await Activity.find(filter).sort({ createdAt: -1 }).limit(limit).lean();
   return toPlain(items);
+}
+
+// ---------- project requests ----------
+
+// Admins see every request; clients see their own. Other roles have none.
+// `recentDays`: only requests still under review or decided within that many days.
+export async function listProjectRequests(user, { status, recentDays } = {}) {
+  await connectDB();
+  if (user.role !== "ADMIN" && user.role !== "CLIENT") return [];
+  const filter = user.role === "CLIENT" ? { clientId: user._id } : {};
+  if (status) filter.status = status;
+  if (recentDays) {
+    filter.$or = [{ status: "PENDING" }, { decidedAt: { $gte: new Date(Date.now() - recentDays * 24 * 60 * 60 * 1000) } }];
+  }
+  const requests = await ProjectRequest.find(filter)
+    .populate("clientId", PERSON)
+    .populate("decidedBy", "name")
+    .sort({ createdAt: -1 })
+    .limit(500)
+    .lean();
+  return toPlain(requests);
 }
 
 // ---------- users ----------
@@ -167,7 +190,8 @@ export async function listUsers({ role } = {}) {
 
 export async function listPeopleByRole() {
   const users = await listUsers();
-  const pick = (role) => users.filter((u) => u.role === role && u.isActive).map(({ _id, name, email, company }) => ({ _id, name, email, company }));
+  const pick = (role) =>
+    users.filter((u) => u.role === role && u.isActive).map(({ _id, name, email, company, phone }) => ({ _id, name, email, company, phone }));
   return { clients: pick("CLIENT"), contractors: pick("CONTRACTOR"), advisors: pick("ADVISOR") };
 }
 
@@ -190,6 +214,7 @@ export async function adminStats() {
     activeIds.length ? Milestone.countDocuments({ projectId: { $in: activeIds }, status: "FIX_REQUIRED" }) : 0,
     Project.countDocuments({ advisoryFeePaid: false, paymentNotifiedAt: { $ne: null }, status: { $ne: "CANCELLED" } }),
   ]);
+  const [pendingRequests, newClients] = await Promise.all([ProjectRequest.countDocuments({ status: "PENDING" }), newClientsWithoutProject()]);
   const byKey = (arr, field = "count") => Object.fromEntries(arr.map((r) => [String(r._id), r[field]]));
   const feeMap = byKey(fees, "total");
   return {
@@ -201,7 +226,23 @@ export async function adminStats() {
     unassignedInspections: unassigned,
     fixRequired: fix,
     paymentNotices: notices,
+    pendingRequests,
+    newClients,
   };
+}
+
+// Clients who signed up recently and still have no project and no request waiting: someone should follow up.
+async function newClientsWithoutProject() {
+  const since = new Date(Date.now() - NEW_CLIENT_DAYS * 24 * 60 * 60 * 1000);
+  const recent = await User.find({ role: "CLIENT", isActive: true, createdAt: { $gte: since } }).select("_id").lean();
+  if (!recent.length) return 0;
+  const ids = recent.map((u) => u._id);
+  const [withProject, withRequest] = await Promise.all([
+    Project.distinct("clientId", { clientId: { $in: ids } }),
+    ProjectRequest.distinct("clientId", { clientId: { $in: ids }, status: "PENDING" }),
+  ]);
+  const covered = new Set([...withProject, ...withRequest].map(String));
+  return ids.filter((id) => !covered.has(String(id))).length;
 }
 
 export async function advisorStats(user) {

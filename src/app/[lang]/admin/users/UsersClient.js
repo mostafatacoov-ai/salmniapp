@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Check, Copy, KeyRound, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
 import { useT } from "@/components/TranslationProvider";
 import { useToast } from "@/components/Toast";
@@ -9,7 +10,7 @@ import { RoleBadge } from "@/components/StatusBadges";
 import { useAction } from "@/components/useAction";
 import { Avatar, Badge, Button, Card, EmptyState, Field, Input, Select, cn } from "@/components/ui";
 import { api } from "@/lib/api-client";
-import { ROLES } from "@/lib/constants";
+import { NEW_CLIENT_DAYS, ROLES } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 
 const TABS = ["ALL", ...ROLES];
@@ -20,16 +21,16 @@ function randomPassword() {
   return Array.from(bytes, (b) => chars[b % chars.length]).join("");
 }
 
-function UserModal({ user, defaultRole, isSelf, onClose }) {
+function UserModal({ user, defaultRole, prefill, isSelf, onClose, onCreated }) {
   const { t } = useT();
   const toast = useToast();
   const { busy, run } = useAction();
   const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({
-    name: user?.name || "",
+    name: user?.name || prefill?.name || "",
     email: user?.email || "",
-    phone: user?.phone || "",
-    company: user?.company || "",
+    phone: user?.phone || prefill?.phone || "",
+    company: user?.company || prefill?.company || "",
     role: user?.role || defaultRole || "CLIENT",
     password: "",
     isActive: user?.isActive ?? true,
@@ -45,7 +46,7 @@ function UserModal({ user, defaultRole, isSelf, onClose }) {
       () => (user ? api(`/users/${user._id}`, { method: "PATCH", body }) : api("/users", { method: "POST", body })),
       user ? t("common.saved") : t("admin.users.created")
     );
-    if (ok) onClose();
+    if (ok) (user ? onClose : onCreated || onClose)();
   };
 
   const copyPassword = async () => {
@@ -138,12 +139,14 @@ function UserModal({ user, defaultRole, isSelf, onClose }) {
   );
 }
 
-export default function UsersClient({ users, meId, newRole }) {
+export default function UsersClient({ users, meId, newRole, initialTab = "ALL", prefill, back }) {
   const { t, lang } = useT();
   const { busy, run } = useAction();
-  const [tab, setTab] = useState("ALL");
+  const router = useRouter();
+  const [tab, setTab] = useState(TABS.includes(initialTab) ? initialTab : "ALL");
   const [search, setSearch] = useState("");
-  const [modal, setModal] = useState(newRole ? { user: null, role: newRole } : null);
+  const [modal, setModal] = useState(newRole ? { user: null, role: newRole, prefill } : null);
+  const [newSince] = useState(() => Date.now() - NEW_CLIENT_DAYS * 24 * 60 * 60 * 1000);
   const [deleting, setDeleting] = useState(null);
 
   const counts = users.reduce((acc, u) => ({ ...acc, [u.role]: (acc[u.role] || 0) + 1 }), { ALL: users.length });
@@ -212,6 +215,7 @@ export default function UsersClient({ users, meId, newRole }) {
                           <p className="flex items-center gap-2 font-semibold text-slate-800">
                             <span className="truncate">{u.name}</span>
                             {u._id === meId && <Badge tone="teal">{t("admin.users.you")}</Badge>}
+                            {u.role === "CLIENT" && new Date(u.createdAt).getTime() > newSince && <Badge tone="amber">{t("admin.users.new")}</Badge>}
                             {!u.isActive && <Badge tone="gray">{t("admin.users.disabled")}</Badge>}
                           </p>
                           <p className="truncate text-xs text-slate-500" dir="ltr">
@@ -259,8 +263,10 @@ export default function UsersClient({ users, meId, newRole }) {
           key={modal.user?._id || "new"}
           user={modal.user}
           defaultRole={modal.role}
+          prefill={modal.prefill}
           isSelf={modal.user?._id === meId}
           onClose={() => setModal(null)}
+          onCreated={back ? () => router.push(back) : () => setModal(null)}
         />
       )}
 

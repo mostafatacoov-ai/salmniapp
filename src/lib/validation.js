@@ -124,6 +124,22 @@ export const projectUpdateSchema = z
   })
   .superRefine(validateDateRange);
 
+// A client's request for a new project (sent as form fields, so empty strings mean "not given").
+const optionalMoney = z.preprocess((v) => (v === "" || v === null ? undefined : v), money.optional());
+export const projectRequestSchema = z.object({
+  location: z.string().trim().min(2, "Please enter the area or city").max(160),
+  address: optionalText(400),
+  workshopName: optionalText(160),
+  workshopPhone: optionalText(40),
+  estimatedValue: optionalMoney,
+  expectedStart: optionalDate,
+  notes: optionalText(2000),
+});
+
+export const declineRequestSchema = z.object({
+  reason: z.string().trim().min(3, "Please give a reason").max(1000),
+});
+
 export const paymentNoticeSchema = z.object({
   reference: z.string().trim().min(2, "Please enter the transfer reference").max(200),
 });

@@ -20,6 +20,24 @@ const PROJECT = {
 
 const ROLE = { ADMIN: "ink", CLIENT: "teal", CONTRACTOR: "amber", ADVISOR: "green" };
 
+const REQUEST = {
+  PENDING: { tone: "amber", icon: Hourglass },
+  APPROVED: { tone: "green", icon: CheckCircle2 },
+  DECLINED: { tone: "red", icon: XCircle },
+};
+
+export function RequestStatus({ status }) {
+  const { t } = useT();
+  const cfg = REQUEST[status] || REQUEST.PENDING;
+  const Icon = cfg.icon;
+  return (
+    <Badge tone={cfg.tone}>
+      <Icon className="size-3.5" />
+      {t(`status.request.${status}`)}
+    </Badge>
+  );
+}
+
 // `notStarted`: a PENDING stage nobody is working on yet (a later stage, or the project isn't active).
 export function MilestoneStatus({ status, notStarted }) {
   const { t } = useT();

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Briefcase, CalendarClock, Hourglass, Plus, Wallet } from "lucide-react";
+import { AlertTriangle, ArrowRight, Briefcase, CalendarClock, Hourglass, Inbox, Plus, UserPlus, Wallet } from "lucide-react";
 import { requirePageUser } from "@/lib/auth";
 import { getDictionary } from "@/lib/dictionaries";
 import { createT } from "@/lib/i18n";
@@ -22,6 +22,20 @@ export default async function AdminDashboard({ params }) {
 
   const notices = projects.filter((p) => !p.advisoryFeePaid && p.paymentNotifiedAt && p.status !== "CANCELLED");
   const attention = [
+    stats.pendingRequests > 0 && {
+      key: "requests",
+      icon: Inbox,
+      tone: "text-amber-600 bg-amber-50",
+      text: t("admin.attention.requests", { count: stats.pendingRequests }),
+      href: `/${lang}/admin/requests`,
+    },
+    stats.newClients > 0 && {
+      key: "newClients",
+      icon: UserPlus,
+      tone: "text-primary bg-primary-50",
+      text: t("admin.attention.newClients", { count: stats.newClients }),
+      href: `/${lang}/admin/users?tab=CLIENT`,
+    },
     notices.length > 0 && {
       key: "notices",
       icon: Wallet,
