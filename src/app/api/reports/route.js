@@ -4,6 +4,7 @@ import { listReports } from "@/lib/data";
 import { checkFile, deleteFiles, saveFile } from "@/lib/files";
 import { logActivity } from "@/lib/activity";
 import { IMAGE_TYPES, MAX_PHOTO_BYTES, MAX_PHOTOS_PER_REPORT } from "@/lib/constants";
+import { sameId } from "@/lib/serialize";
 import Milestone from "@/lib/models/Milestone";
 import Project from "@/lib/models/Project";
 import Report from "@/lib/models/Report";
@@ -61,6 +62,11 @@ export const POST = route(async (request) => {
   if (milestone.status !== "READY_FOR_INSPECTION") {
     throw new ApiError(400, "INVALID_STATE", "This phase is not waiting for an inspection");
   }
+  // An advisor may inspect stages assigned to them, or pick up an unassigned one; an admin may submit for any stage.
+  const isAdvisor = advisor.role === "ADVISOR";
+  if (isAdvisor && milestone.advisorId && !sameId(milestone.advisorId, advisor._id)) {
+    throw new ApiError(403, "ASSIGNED_TO_OTHER", "This inspection is assigned to another advisor");
+  }
   const project = await Project.findById(milestone.projectId);
   if (!project) throw notFound();
   if (project.status !== "IN_PROGRESS") {
@@ -95,8 +101,13 @@ export const POST = route(async (request) => {
       },
       $inc: { inspectionCount: 1 },
     };
+    // The advisor condition is repeated here so a reassignment made meanwhile cannot be overridden.
     updatedMilestone = await Milestone.findOneAndUpdate(
-      { _id: milestone._id, status: "READY_FOR_INSPECTION" },
+      {
+        _id: milestone._id,
+        status: "READY_FOR_INSPECTION",
+        ...(isAdvisor ? { advisorId: { $in: [null, advisor._id] } } : {}),
+      },
       updateDoc,
       { returnDocument: "after" }
     );

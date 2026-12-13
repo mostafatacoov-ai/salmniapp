@@ -17,5 +17,5 @@ export default async function InspectionPage({ params }) {
   const [data, settings] = await Promise.all([getMilestoneForInspection(user, id), getSettings()]);
   if (!data) notFound();
 
-  return <InspectionForm milestone={data.milestone} reports={data.reports} checklist={checklistFor(settings, lang)} />;
+  return <InspectionForm milestone={data.milestone} reports={data.reports} checklist={checklistFor(settings, lang)} meId={String(user._id)} />;
 }

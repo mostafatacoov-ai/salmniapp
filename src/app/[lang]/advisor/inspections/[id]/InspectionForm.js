@@ -119,7 +119,7 @@ function PhotoPicker({ photos, setPhotos }) {
   );
 }
 
-export default function InspectionForm({ milestone, reports, checklist }) {
+export default function InspectionForm({ milestone, reports, checklist, meId }) {
   const { t, lang } = useT();
   const toast = useToast();
   const router = useRouter();
@@ -142,7 +142,10 @@ export default function InspectionForm({ milestone, reports, checklist }) {
     };
   }, []);
 
-  const open = milestone.status === "READY_FOR_INSPECTION" && project.status === "IN_PROGRESS";
+  const waiting = milestone.status === "READY_FOR_INSPECTION" && project.status === "IN_PROGRESS";
+  // Another advisor owns this inspection: show who, and don't offer a form the server would refuse.
+  const otherAdvisor = waiting && milestone.advisorId && milestone.advisorId._id !== meId ? milestone.advisorId : null;
+  const open = waiting && !otherAdvisor;
   const failed = answers.filter((a) => a === false).length;
   const answered = answers.filter((a) => a !== null).length;
   const maps = [project.address, project.location].filter(Boolean).join(", ");
@@ -256,7 +259,11 @@ export default function InspectionForm({ milestone, reports, checklist }) {
         </Card>
       )}
 
-      {!open ? (
+      {otherAdvisor ? (
+        <Alert tone="amber" className="mt-6" title={t("advisor.form.otherAdvisorTitle")}>
+          {t("advisor.form.otherAdvisorText", { name: otherAdvisor.name })}
+        </Alert>
+      ) : !open ? (
         <Alert tone="amber" className="mt-6" title={t("advisor.form.notOpenTitle")}>
           {t("advisor.form.notOpenText")}
         </Alert>

@@ -124,7 +124,8 @@
     "FILE_TOO_LARGE": "This file is too large.",
     "WRONG_PASSWORD": "Your current password is incorrect.",
     "PASSWORD_SHORT": "Password must be at least 8 characters.",
-    "PASSWORD_MISMATCH": "The passwords don't match."
+    "PASSWORD_MISMATCH": "The passwords don't match.",
+    "ASSIGNED_TO_OTHER": "This inspection is assigned to another advisor."
   },
   "notFound": {
     "title": "Page not found",
@@ -645,7 +646,9 @@
       "approvedToast": "Stage approved — report sent",
       "rejectedToast": "Report sent — the contractor will fix the issues",
       "notOpenTitle": "This stage isn't waiting for an inspection",
-      "notOpenText": "It may have been inspected already, or the project isn't active."
+      "notOpenText": "It may have been inspected already, or the project isn't active.",
+      "otherAdvisorTitle": "Assigned to another advisor",
+      "otherAdvisorText": "{name} is handling this inspection. If you should take it, ask the admin to reassign it."
     },
     "reports": {
       "title": "My reports",
