@@ -31,6 +31,12 @@ export function rateLimit(key, { limit = 10, windowMs = 15 * 60 * 1000 } = {}) {
   return entry.count <= limit;
 }
 
+// True while `key` has used up `limit` in its window; unlike rateLimit(), this doesn't count.
+export function isRateLimited(key, limit) {
+  const entry = buckets.get(key);
+  return Boolean(entry && entry.resetAt > Date.now() && entry.count >= limit);
+}
+
 export function resetRateLimit(key) {
   buckets.delete(key);
 }
