@@ -16,8 +16,12 @@ export class ApiError extends Error {
 export const notFound = () => new ApiError(404, "NOT_FOUND", "Not found");
 export const forbidden = () => new ApiError(403, "FORBIDDEN", "You are not allowed to do this");
 
+// API answers depend on who is asking: never let a shared cache (Hostinger's CDN)
+// store one and hand it to someone else.
 export function json(data, init) {
-  return NextResponse.json(data, init);
+  const res = NextResponse.json(data, init);
+  if (!res.headers.has("Cache-Control")) res.headers.set("Cache-Control", "private, no-store");
+  return res;
 }
 
 // Wraps a route handler: connects to the database and turns errors into JSON responses

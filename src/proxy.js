@@ -15,8 +15,11 @@ const GUEST_ONLY = new Set(["login", "register"]);
 
 // Next.js turns same-origin redirect URLs into relative "Location" headers,
 // so redirects keep working behind Hostinger's reverse proxy.
+// They depend on who is signed in, so a shared cache must never keep one.
 function redirectTo(request, path) {
-  return NextResponse.redirect(new URL(path, request.url), 307);
+  const res = NextResponse.redirect(new URL(path, request.url), 307);
+  res.headers.set("Cache-Control", "private, no-store");
+  return res;
 }
 
 export async function proxy(request) {
