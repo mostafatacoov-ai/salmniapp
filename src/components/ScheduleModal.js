@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useT } from "./TranslationProvider";
 import { Modal } from "./Modal";
 import { useAction } from "./useAction";
@@ -8,12 +9,18 @@ import { Button, Field, Input, Select } from "./ui";
 import { api } from "@/lib/api-client";
 import { cairoLocalToISO, toDateTimeInput } from "@/lib/format";
 
-// Admin assigns an advisor and a visit time to a phase that is ready for inspection.
+// Admin assigns (or unassigns) an advisor and a visit time to a phase that is ready for inspection.
 export function ScheduleModal({ milestone, advisors, onClose }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const { busy, run } = useAction();
   const [advisorId, setAdvisorId] = useState(milestone?.advisorId?._id || "");
   const [when, setWhen] = useState(toDateTimeInput(milestone?.scheduledFor));
+
+  const currentAdvisor = milestone?.advisorId;
+  const options =
+    currentAdvisor && !advisors.some((a) => a._id === currentAdvisor._id)
+      ? [{ _id: currentAdvisor._id, name: `${currentAdvisor.name} (${t("admin.users.disabled")})` }, ...advisors]
+      : advisors;
 
   const submit = async (e) => {
     e.preventDefault();
@@ -22,7 +29,10 @@ export function ScheduleModal({ milestone, advisors, onClose }) {
       () =>
         api(`/milestones/${milestone._id}`, {
           method: "PATCH",
-          body: { advisorId: advisorId || null, scheduledFor: when ? cairoLocalToISO(when) : null },
+          body: {
+            advisorId: advisorId || null,
+            scheduledFor: advisorId && when ? cairoLocalToISO(when) : null,
+          },
         }),
       t("admin.schedule.saved")
     );
@@ -49,17 +59,22 @@ export function ScheduleModal({ milestone, advisors, onClose }) {
     >
       <form id="schedule-form" onSubmit={submit} className="space-y-4">
         <Field label={t("roles.ADVISOR")} htmlFor="s-advisor">
-          <Select id="s-advisor" value={advisorId} onChange={(e) => setAdvisorId(e.target.value)} required>
-            <option value="">{t("common.select")}</option>
-            {advisors.map((a) => (
+          <Select id="s-advisor" value={advisorId} onChange={(e) => setAdvisorId(e.target.value)}>
+            <option value="">{t("common.notAssigned")}</option>
+            {options.map((a) => (
               <option key={a._id} value={a._id}>
                 {a.name}
               </option>
             ))}
           </Select>
+          {advisors.length === 0 && (
+            <Link href={`/${lang}/admin/users?new=ADVISOR`} className="mt-1 inline-block text-xs font-semibold text-primary hover:underline">
+              {t("admin.schedule.addAdvisorFirst")}
+            </Link>
+          )}
         </Field>
         <Field label={t("admin.schedule.when")} hint={t("admin.schedule.whenHint")} htmlFor="s-when">
-          <Input id="s-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} />
+          <Input id="s-when" type="datetime-local" value={when} onChange={(e) => setWhen(e.target.value)} disabled={!advisorId} />
         </Field>
       </form>
     </Modal>

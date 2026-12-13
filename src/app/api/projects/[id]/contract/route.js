@@ -22,9 +22,29 @@ export const POST = route(async (request, { params }) => {
   const saved = await saveFile(file, { projectId: project._id, kind: "contract" });
   const oldFileId = project.contract?.fileId;
   project.contract = { fileId: saved.fileId, name: saved.name, uploadedAt: new Date() };
-  await project.save();
+  try {
+    await project.save();
+  } catch (err) {
+    await deleteFiles([saved.fileId]);
+    throw err;
+  }
   if (oldFileId) await deleteFiles([oldFileId]);
 
   await logActivity({ type: "CONTRACT_UPLOADED", project, actor: admin });
   return json({ contract: project.toJSON().contract });
+});
+
+export const DELETE = route(async (_request, { params }) => {
+  await requireApiUser("ADMIN");
+  const { id } = await params;
+  const project = await Project.findById(id);
+  if (!project) throw notFound();
+
+  const oldFileId = project.contract?.fileId;
+  if (!oldFileId) return json({ ok: true });
+
+  project.contract = undefined;
+  await project.save();
+  await deleteFiles([oldFileId]);
+  return json({ ok: true });
 });

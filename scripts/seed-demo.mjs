@@ -7,6 +7,7 @@
 // Demo accounts use the @demo.salimni.app email domain, so real accounts are never touched.
 // No admin is created: create yours at /ar/setup first. Remove the demo data before going live.
 import bcrypt from "bcryptjs";
+import mongoose from "mongoose";
 import { connect, disconnect, parseArgs } from "./_shared.mjs";
 import User from "../src/lib/models/User.js";
 import Project from "../src/lib/models/Project.js";
@@ -37,11 +38,26 @@ const todayAtCairo = (hour) => {
 async function removeDemo() {
   const users = await User.find({ email: { $regex: `${DOMAIN.replace(/\./g, "\\.")}$` } }).select("_id");
   const ids = users.map((u) => u._id);
-  const projects = await Project.find({ $or: [{ clientId: { $in: ids } }, { contractorId: { $in: ids } }] }).select("_id");
+  const projects = await Project.find({ $or: [{ clientId: { $in: ids } }, { contractorId: { $in: ids } }] }).select("_id contract");
   const pids = projects.map((p) => p._id);
+  const reports = await Report.find({ projectId: { $in: pids } }).select("photos").lean();
+  const fileIds = [
+    ...projects.map((p) => p.contract?.fileId),
+    ...reports.flatMap((r) => (r.photos || []).map((p) => p.fileId)),
+  ].filter(Boolean);
+
+  if (fileIds.length) {
+    const bucket = new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "files" });
+    for (const fid of fileIds) {
+      await bucket.delete(new mongoose.Types.ObjectId(String(fid))).catch(() => {});
+    }
+  }
+
   await Promise.all([
     Report.deleteMany({ projectId: { $in: pids } }),
     Milestone.deleteMany({ projectId: { $in: pids } }),
+    Milestone.updateMany({ advisorId: { $in: ids } }, { $unset: { advisorId: 1, scheduledFor: 1 } }),
+    Project.updateMany({ advisorId: { $in: ids } }, { $unset: { advisorId: 1 } }),
     Activity.deleteMany({ $or: [{ projectId: { $in: pids } }, { actorId: { $in: ids } }] }),
   ]);
   await Project.deleteMany({ _id: { $in: pids } });

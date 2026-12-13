@@ -7,7 +7,7 @@ import { ReportView } from "./ReportView";
 import { Card, EmptyState, Select, cn } from "./ui";
 
 // Filterable list of inspection reports (by project and result).
-export default function ReportsList({ reports, emptyText }) {
+export default function ReportsList({ reports, emptyText, projectBaseHref }) {
   const { t } = useT();
   const [project, setProject] = useState("");
   const [result, setResult] = useState("ALL");
@@ -30,6 +30,7 @@ export default function ReportsList({ reports, emptyText }) {
           {["ALL", "APPROVED", "REJECTED"].map((key) => (
             <button
               key={key}
+              type="button"
               onClick={() => setResult(key)}
               className={cn(
                 "rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
@@ -54,7 +55,7 @@ export default function ReportsList({ reports, emptyText }) {
       {filtered.length ? (
         <div className="grid gap-4 lg:grid-cols-2">
           {filtered.map((r) => (
-            <ReportView key={r._id} report={r} showPhase />
+            <ReportView key={r._id} report={r} showPhase projectBaseHref={projectBaseHref} />
           ))}
         </div>
       ) : (

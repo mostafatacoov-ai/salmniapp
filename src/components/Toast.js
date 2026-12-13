@@ -2,10 +2,12 @@
 
 import { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
 import { CheckCircle2, XCircle, X } from "lucide-react";
+import { useT } from "./TranslationProvider";
 
 const ToastContext = createContext(null);
 
 export function ToastProvider({ children }) {
+  const { t } = useT();
   const [toasts, setToasts] = useState([]);
   const nextId = useRef(1);
 
@@ -41,7 +43,7 @@ export function ToastProvider({ children }) {
               <CheckCircle2 className="mt-0.5 size-5 shrink-0 text-emerald-400" />
             )}
             <p className="flex-1">{toast.message}</p>
-            <button onClick={() => dismiss(toast.id)} className="text-white/60 hover:text-white" aria-label="Close">
+            <button type="button" onClick={() => dismiss(toast.id)} className="text-white/60 hover:text-white" aria-label={t("common.close")}>
               <X className="size-4" />
             </button>
           </div>

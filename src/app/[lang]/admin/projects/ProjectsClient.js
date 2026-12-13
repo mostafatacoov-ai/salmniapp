@@ -12,7 +12,7 @@ import { Button, Card, EmptyState, Input, Progress, cn } from "@/components/ui";
 import { api } from "@/lib/api-client";
 import { errorMessage } from "@/lib/i18n";
 import { formatMoney } from "@/lib/format";
-import { ProjectFormFields, projectPayload, useProjectForm } from "./ProjectForm";
+import { ProjectFormFields, projectFormState, projectPayload, useProjectForm } from "./ProjectForm";
 
 const TABS = ["ALL", "PENDING_FEE", "IN_PROGRESS", "COMPLETED", "CANCELLED", "NOTICES"];
 
@@ -25,6 +25,11 @@ export default function ProjectsClient({ projects, people, feePercent, defaultPh
   const [showNew, setShowNew] = useState(openNew);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useProjectForm(null, defaultPhases);
+
+  const openNewModal = () => {
+    setForm(projectFormState(null, defaultPhases));
+    setShowNew(true);
+  };
 
   const counts = useMemo(() => {
     const c = { ALL: projects.length, NOTICES: 0 };
@@ -63,6 +68,7 @@ export default function ProjectsClient({ projects, people, feePercent, defaultPh
           {TABS.map((key) => (
             <button
               key={key}
+              type="button"
               onClick={() => setTab(key)}
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
@@ -79,7 +85,7 @@ export default function ProjectsClient({ projects, people, feePercent, defaultPh
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("admin.projects.search")} className="ps-9" />
           </div>
-          <Button onClick={() => setShowNew(true)}>
+          <Button onClick={openNewModal} aria-label={t("admin.projects.new")}>
             <Plus className="size-4" /> <span className="hidden sm:inline">{t("admin.projects.new")}</span>
           </Button>
         </div>
@@ -91,7 +97,7 @@ export default function ProjectsClient({ projects, people, feePercent, defaultPh
             icon={Briefcase}
             title={projects.length ? t("common.noResults") : t("admin.projects.emptyTitle")}
             text={projects.length ? null : t("admin.projects.emptyText")}
-            action={!projects.length && <Button onClick={() => setShowNew(true)}>{t("admin.projects.new")}</Button>}
+            action={!projects.length && <Button onClick={openNewModal}>{t("admin.projects.new")}</Button>}
           />
         ) : (
           <div className="overflow-x-auto">
@@ -108,7 +114,14 @@ export default function ProjectsClient({ projects, people, feePercent, defaultPh
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filtered.map((p) => (
-                  <tr key={p._id} className="group cursor-pointer transition hover:bg-primary-50/50" onClick={() => router.push(`/${lang}/admin/projects/${p._id}`)}>
+                  <tr
+                    key={p._id}
+                    className="group cursor-pointer transition hover:bg-primary-50/50"
+                    onClick={() => {
+                      if (window.getSelection()?.toString()) return;
+                      router.push(`/${lang}/admin/projects/${p._id}`);
+                    }}
+                  >
                     <td className="px-5 py-3.5">
                       <Link href={`/${lang}/admin/projects/${p._id}`} className="font-semibold text-ink group-hover:text-primary" onClick={(e) => e.stopPropagation()}>
                         {p.title}

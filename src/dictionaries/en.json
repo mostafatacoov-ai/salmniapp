@@ -15,7 +15,10 @@
     "delete": "Delete",
     "edit": "Edit",
     "open": "Open",
+    "view": "View",
     "download": "Download",
+    "copy": "Copy",
+    "copied": "Copied",
     "select": "Select…",
     "status": "Status",
     "actions": "Actions",
@@ -354,7 +357,9 @@
       "edit": "Edit project details",
       "uploadContract": "Upload contract (PDF)",
       "replaceContract": "Replace contract (PDF)",
+      "removeContract": "Remove contract",
       "contractUploaded": "Contract uploaded",
+      "contractRemoved": "Contract removed",
       "feeLine": "{amount} ({percent}% of contract value)",
       "feeHelp": "Mark the fee as paid once you've received it. This activates the project.",
       "markPaid": "Mark fee as paid",
@@ -364,6 +369,8 @@
       "noticeTitle": "The client reported a payment",
       "noticeText": "Reference: {reference} · reported {date}. Check that {amount} was received, then confirm.",
       "confirmPayment": "Confirm payment received",
+      "rejectNotice": "Dismiss notice",
+      "noticeRejected": "Payment notice dismissed",
       "statusTitle": "Project status",
       "markCompleted": "Mark as completed",
       "reopen": "Reopen project",
@@ -388,7 +395,8 @@
       "when": "Visit date & time",
       "whenHint": "Cairo time. Optional — the advisor can arrange it.",
       "save": "Save schedule",
-      "saved": "Inspection scheduled"
+      "saved": "Inspection scheduled",
+      "addAdvisorFirst": "No advisors yet — add one first"
     },
     "scheduler": {
       "title": "Inspections",
@@ -467,6 +475,16 @@
         "title": "Mark the fee as unpaid?",
         "text": "“{name}” will go back to “Awaiting fee” and contractors can't request inspections until it's paid.",
         "button": "Mark as unpaid"
+      },
+      "removeContract": {
+        "title": "Remove this contract?",
+        "text": "The uploaded PDF contract will be deleted from “{name}”.",
+        "button": "Remove contract"
+      },
+      "rejectNotice": {
+        "title": "Dismiss payment notice?",
+        "text": "The reported transfer reference will be cleared so the client can submit a new one.",
+        "button": "Dismiss notice"
       }
     }
   },
@@ -619,6 +637,8 @@
       "maxPhotos": "You can attach up to {max} photos.",
       "answerAll": "Please answer every checklist item.",
       "failedWarning": "{count} checklist item(s) failed. Usually that means rejecting the stage.",
+      "approveWithFailsTitle": "Approve stage with failed items?",
+      "approveWithFailsText": "{count} checklist item(s) are marked as failed. Are you sure you want to approve this stage anyway?",
       "approve": "Approve stage",
       "reject": "Reject — fix required",
       "approvedToast": "Stage approved — report sent",

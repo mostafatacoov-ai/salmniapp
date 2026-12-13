@@ -11,7 +11,18 @@ import Report from "@/lib/models/Report";
 export const GET = route(async (request) => {
   const user = await requireApiUser();
   const projectId = request.nextUrl.searchParams.get("projectId");
-  return json({ reports: await listReports(user, { projectId: isObjectId(projectId) ? projectId : undefined }) });
+  const milestoneId = request.nextUrl.searchParams.get("milestoneId");
+  const advisorId = request.nextUrl.searchParams.get("advisorId");
+  if (projectId && !isObjectId(projectId)) throw new ApiError(400, "VALIDATION", "Invalid projectId");
+  if (milestoneId && !isObjectId(milestoneId)) throw new ApiError(400, "VALIDATION", "Invalid milestoneId");
+  if (advisorId && !isObjectId(advisorId)) throw new ApiError(400, "VALIDATION", "Invalid advisorId");
+  return json({
+    reports: await listReports(user, {
+      projectId: projectId || undefined,
+      milestoneId: milestoneId || undefined,
+      advisorId: advisorId || undefined,
+    }),
+  });
 });
 
 // Advisor submits the inspection result for a phase (multipart form with photos).
@@ -52,35 +63,68 @@ export const POST = route(async (request) => {
   }
   const project = await Project.findById(milestone.projectId);
   if (!project) throw notFound();
-
-  const saved = [];
-  try {
-    for (const photo of photos) saved.push(await saveFile(photo, { projectId: project._id, kind: "inspection" }));
-  } catch (err) {
-    await deleteFiles(saved.map((s) => s.fileId));
-    throw err;
+  if (project.status !== "IN_PROGRESS") {
+    throw new ApiError(400, "INVALID_STATE", "Inspections can only be submitted on active projects");
   }
 
-  const report = await Report.create({
-    milestoneId: milestone._id,
-    projectId: project._id,
-    advisorId: advisor._id,
-    status: data.status,
-    notes: data.notes,
-    checklist: data.checklist,
-    photos: saved,
-  });
+  const saved = [];
+  const nextStatus = data.status === "APPROVED" ? "APPROVED" : "FIX_REQUIRED";
+  const prevSnapshot = {
+    status: milestone.status,
+    approvedAt: milestone.approvedAt,
+    scheduledFor: milestone.scheduledFor,
+    advisorId: milestone.advisorId,
+    inspectionCount: milestone.inspectionCount || 0,
+  };
 
-  milestone.status = data.status === "APPROVED" ? "APPROVED" : "FIX_REQUIRED";
-  milestone.approvedAt = data.status === "APPROVED" ? new Date() : undefined;
-  milestone.inspectionCount = (milestone.inspectionCount || 0) + 1;
-  milestone.advisorId = milestone.advisorId || advisor._id;
-  await milestone.save();
+  let updatedMilestone = null;
+  let report = null;
+  try {
+    for (const photo of photos) saved.push(await saveFile(photo, { projectId: project._id, kind: "inspection" }));
+
+    // Atomically claim and transition the milestone so concurrent submissions cannot duplicate reports.
+    const updateDoc = {
+      $set: {
+        status: nextStatus,
+        advisorId: advisor._id,
+        ...(data.status === "APPROVED" ? { approvedAt: new Date() } : {}),
+      },
+      $unset: {
+        scheduledFor: 1,
+        ...(data.status !== "APPROVED" ? { approvedAt: 1 } : {}),
+      },
+      $inc: { inspectionCount: 1 },
+    };
+    updatedMilestone = await Milestone.findOneAndUpdate(
+      { _id: milestone._id, status: "READY_FOR_INSPECTION" },
+      updateDoc,
+      { returnDocument: "after" }
+    );
+    if (!updatedMilestone) {
+      throw new ApiError(409, "INVALID_STATE", "This phase has already been inspected");
+    }
+
+    report = await Report.create({
+      milestoneId: milestone._id,
+      projectId: project._id,
+      advisorId: advisor._id,
+      status: data.status,
+      notes: data.notes,
+      checklist: data.checklist,
+      photos: saved,
+    });
+  } catch (err) {
+    await deleteFiles(saved.map((s) => s.fileId));
+    if (updatedMilestone && !report) {
+      await Milestone.updateOne({ _id: milestone._id }, { $set: prevSnapshot }).catch(() => {});
+    }
+    throw err;
+  }
 
   await logActivity({
     type: data.status === "APPROVED" ? "INSPECTION_APPROVED" : "INSPECTION_REJECTED",
     project,
-    milestone,
+    milestone: updatedMilestone,
     actor: advisor,
   });
 

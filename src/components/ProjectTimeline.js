@@ -25,7 +25,7 @@ function MilestoneReports({ reports }) {
       <ReportView report={latest} />
       {older.length > 0 && (
         <>
-          <button onClick={() => setShowAll((s) => !s)} className="text-xs font-semibold text-primary hover:underline">
+          <button type="button" onClick={() => setShowAll((s) => !s)} className="text-xs font-semibold text-primary hover:underline">
             {showAll ? t("timeline.hideOlder") : t("timeline.showOlder", { count: older.length })}
           </button>
           {showAll && older.map((r) => <ReportView key={r._id} report={r} compact />)}

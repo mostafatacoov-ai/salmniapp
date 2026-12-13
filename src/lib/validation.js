@@ -68,36 +68,61 @@ export const userUpdateSchema = z.object({
   password: password.optional().or(z.literal("")),
 });
 
-const money = z.coerce.number().min(0, "Must be zero or more").max(1e12);
+const strictNumber = (schema) =>
+  z.preprocess((v) => {
+    if (v === "" || v === null || v === undefined) return v;
+    if (typeof v === "string") {
+      const n = Number(v.trim());
+      return Number.isNaN(n) ? v : n;
+    }
+    return v;
+  }, schema);
 
-export const projectCreateSchema = z.object({
-  title: z.string().trim().min(2).max(160),
-  description: optionalText(4000),
-  location: optionalText(160),
-  address: optionalText(400),
-  clientId: objectId,
-  contractorId: optionalId,
-  advisorId: optionalId,
-  totalContractValue: money,
-  startDate: optionalDate,
-  expectedEndDate: optionalDate,
-  phases: z.array(z.string().trim().min(1).max(160)).max(30).optional(),
-});
+const money = strictNumber(z.number().min(0, "Must be zero or more").max(1e12));
 
-export const projectUpdateSchema = z.object({
-  title: z.string().trim().min(2).max(160).optional(),
-  description: optionalText(4000),
-  location: optionalText(160),
-  address: optionalText(400),
-  clientId: objectId.optional(),
-  contractorId: optionalId,
-  advisorId: optionalId,
-  totalContractValue: money.optional(),
-  status: z.enum(PROJECT_STATUSES).optional(),
-  advisoryFeePaid: z.boolean().optional(),
-  startDate: optionalDate,
-  expectedEndDate: optionalDate,
-});
+function validateDateRange(data, ctx) {
+  if (data.startDate && data.expectedEndDate && data.expectedEndDate < data.startDate) {
+    ctx.addIssue({
+      code: "custom",
+      path: ["expectedEndDate"],
+      message: "Expected end date cannot be before start date",
+    });
+  }
+}
+
+export const projectCreateSchema = z
+  .object({
+    title: z.string().trim().min(2).max(160),
+    description: optionalText(4000),
+    location: optionalText(160),
+    address: optionalText(400),
+    clientId: objectId,
+    contractorId: optionalId,
+    advisorId: optionalId,
+    totalContractValue: money,
+    startDate: optionalDate,
+    expectedEndDate: optionalDate,
+    phases: z.array(z.string().trim().min(1).max(160)).max(30).optional(),
+  })
+  .superRefine(validateDateRange);
+
+export const projectUpdateSchema = z
+  .object({
+    title: z.string().trim().min(2).max(160).optional(),
+    description: optionalText(4000),
+    location: optionalText(160),
+    address: optionalText(400),
+    clientId: objectId.optional(),
+    contractorId: optionalId,
+    advisorId: optionalId,
+    totalContractValue: money.optional(),
+    status: z.enum(PROJECT_STATUSES).optional(),
+    advisoryFeePaid: z.boolean().optional(),
+    clearPaymentNotice: z.boolean().optional(),
+    startDate: optionalDate,
+    expectedEndDate: optionalDate,
+  })
+  .superRefine(validateDateRange);
 
 export const paymentNoticeSchema = z.object({
   reference: z.string().trim().min(2, "Please enter the transfer reference").max(200),
@@ -125,7 +150,7 @@ export const requestInspectionSchema = z.object({
 });
 
 export const settingsSchema = z.object({
-  advisoryFeePercent: z.coerce.number().min(0).max(100).optional(),
+  advisoryFeePercent: strictNumber(z.number().min(0).max(100)).optional(),
   supportEmail: z.union([email, z.literal("")]).optional(),
   supportPhone: optionalText(60),
   paymentInstructions: optionalText(3000),

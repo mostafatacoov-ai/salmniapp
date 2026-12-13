@@ -49,15 +49,31 @@ export function projectPayload(form, { withPhases }) {
   return body;
 }
 
-export function ProjectFormFields({ form, setForm, people, feePercent, withPhases, feeLocked }) {
+function withCurrent(list, current, disabledLabel, formatName = (u) => u.name) {
+  if (!current || typeof current !== "object" || !current._id) return list;
+  if (list.some((u) => u._id === current._id)) return list;
+  return [{ ...current, _inactiveLabel: `${formatName(current)} (${disabledLabel})` }, ...list];
+}
+
+export function ProjectFormFields({ form, setForm, people, currentProject, feePercent, withPhases, feeLocked }) {
   const { t, lang } = useT();
   const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const value = Number(form.totalContractValue) || 0;
+  const disabledLabel = t("admin.users.disabled");
+
+  const clients = withCurrent(people.clients, currentProject?.clientId, disabledLabel);
+  const contractors = withCurrent(
+    people.contractors,
+    currentProject?.contractorId,
+    disabledLabel,
+    (u) => (u.company ? `${u.name} — ${u.company}` : u.name)
+  );
+  const advisors = withCurrent(people.advisors, currentProject?.advisorId, disabledLabel);
 
   return (
     <div className="space-y-4">
       <Field label={t("fields.projectTitle")} htmlFor="p-title">
-        <Input id="p-title" required value={form.title} onChange={set("title")} placeholder={t("admin.projects.titlePlaceholder")} />
+        <Input id="p-title" required minLength={2} maxLength={160} value={form.title} onChange={set("title")} placeholder={t("admin.projects.titlePlaceholder")} />
       </Field>
       <Field label={t("fields.description")} htmlFor="p-desc">
         <Textarea id="p-desc" rows={3} value={form.description} onChange={set("description")} />
@@ -85,9 +101,9 @@ export function ProjectFormFields({ form, setForm, people, feePercent, withPhase
         >
           <Select id="p-client" required value={form.clientId} onChange={set("clientId")}>
             <option value="">{t("common.select")}</option>
-            {people.clients.map((u) => (
+            {clients.map((u) => (
               <option key={u._id} value={u._id}>
-                {u.name}
+                {u._inactiveLabel || u.name}
               </option>
             ))}
           </Select>
@@ -95,9 +111,9 @@ export function ProjectFormFields({ form, setForm, people, feePercent, withPhase
         <Field label={t("roles.CONTRACTOR")} htmlFor="p-contractor">
           <Select id="p-contractor" value={form.contractorId} onChange={set("contractorId")}>
             <option value="">{t("common.notAssigned")}</option>
-            {people.contractors.map((u) => (
+            {contractors.map((u) => (
               <option key={u._id} value={u._id}>
-                {u.company ? `${u.name} — ${u.company}` : u.name}
+                {u._inactiveLabel || (u.company ? `${u.name} — ${u.company}` : u.name)}
               </option>
             ))}
           </Select>
@@ -105,9 +121,9 @@ export function ProjectFormFields({ form, setForm, people, feePercent, withPhase
         <Field label={t("project.leadAdvisor")} htmlFor="p-advisor">
           <Select id="p-advisor" value={form.advisorId} onChange={set("advisorId")}>
             <option value="">{t("common.notAssigned")}</option>
-            {people.advisors.map((u) => (
+            {advisors.map((u) => (
               <option key={u._id} value={u._id}>
-                {u.name}
+                {u._inactiveLabel || u.name}
               </option>
             ))}
           </Select>
@@ -132,7 +148,7 @@ export function ProjectFormFields({ form, setForm, people, feePercent, withPhase
           <Input id="p-start" type="date" value={form.startDate} onChange={set("startDate")} />
         </Field>
         <Field label={t("project.expectedEnd")} htmlFor="p-end">
-          <Input id="p-end" type="date" value={form.expectedEndDate} onChange={set("expectedEndDate")} />
+          <Input id="p-end" type="date" min={form.startDate || undefined} value={form.expectedEndDate} onChange={set("expectedEndDate")} />
         </Field>
       </div>
 

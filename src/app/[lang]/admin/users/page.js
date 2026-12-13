@@ -18,10 +18,12 @@ export default async function UsersPage({ params, searchParams }) {
   const t = createT(await getDictionary(lang));
   const users = await listUsers();
 
+  const newRole = ROLES.includes(query.new) ? query.new : null;
+
   return (
     <>
       <PageHeader title={t("admin.users.title")} subtitle={t("admin.users.subtitle")} />
-      <UsersClient users={users} meId={me._id} newRole={ROLES.includes(query.new) ? query.new : null} />
+      <UsersClient key={newRole || ""} users={users} meId={me._id} newRole={newRole} />
     </>
   );
 }

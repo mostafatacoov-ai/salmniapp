@@ -14,7 +14,10 @@ export default async function ContractorDefectsPage({ params }) {
   const { lang } = await params;
   const user = await requirePageUser(lang, ["CONTRACTOR"]);
   const t = createT(await getDictionary(lang));
-  const [milestones, reports] = await Promise.all([listMilestones(user, { statuses: ["FIX_REQUIRED"] }), listReports(user)]);
+  const [milestones, reports] = await Promise.all([
+    listMilestones(user, { statuses: ["FIX_REQUIRED"], onlyActiveProjects: true }),
+    listReports(user),
+  ]);
 
   return (
     <>

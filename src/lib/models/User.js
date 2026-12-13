@@ -10,6 +10,7 @@ const userSchema = new mongoose.Schema(
     phone: { type: String, trim: true, maxlength: 40 },
     company: { type: String, trim: true, maxlength: 120 },
     isActive: { type: Boolean, default: true },
+    tokenVersion: { type: Number, default: 0 },
     lastLoginAt: { type: Date },
   },
   { timestamps: true }

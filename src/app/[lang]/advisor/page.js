@@ -41,8 +41,8 @@ export default async function AdvisorDashboard({ params }) {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label={t("advisor.stats.mine")} value={formatNumber(mine.length, lang)} icon={Route} />
-        <Stat label={t("advisor.stats.open")} value={formatNumber(unassigned.length, lang)} icon={ClipboardList} tone="amber" href={`/${lang}/advisor/inspections`} />
+        <Stat label={t("advisor.stats.mine")} value={formatNumber(mine.length, lang)} icon={Route} href={`/${lang}/advisor/inspections?tab=mine`} />
+        <Stat label={t("advisor.stats.open")} value={formatNumber(unassigned.length, lang)} icon={ClipboardList} tone="amber" href={`/${lang}/advisor/inspections?tab=unassigned`} />
         <Stat label={t("advisor.stats.week")} value={formatNumber(stats.week, lang)} icon={FileCheck2} tone="green" href={`/${lang}/advisor/reports`} />
         <Stat label={t("advisor.stats.defects")} value={formatNumber(stats.rejectedWeek, lang)} icon={AlertTriangle} tone="red" />
       </div>

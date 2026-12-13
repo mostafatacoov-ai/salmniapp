@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { KeyRound, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
+import { Check, Copy, KeyRound, Pencil, Plus, Search, Trash2, Users } from "lucide-react";
 import { useT } from "@/components/TranslationProvider";
+import { useToast } from "@/components/Toast";
 import { ConfirmModal, Modal } from "@/components/Modal";
 import { RoleBadge } from "@/components/StatusBadges";
 import { useAction } from "@/components/useAction";
@@ -21,7 +22,9 @@ function randomPassword() {
 
 function UserModal({ user, defaultRole, isSelf, onClose }) {
   const { t } = useT();
+  const toast = useToast();
   const { busy, run } = useAction();
+  const [copied, setCopied] = useState(false);
   const [form, setForm] = useState({
     name: user?.name || "",
     email: user?.email || "",
@@ -45,6 +48,18 @@ function UserModal({ user, defaultRole, isSelf, onClose }) {
     if (ok) onClose();
   };
 
+  const copyPassword = async () => {
+    if (!form.password) return;
+    try {
+      await navigator.clipboard.writeText(form.password);
+      setCopied(true);
+      toast.success(t("common.copied"));
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable in non-secure context
+    }
+  };
+
   return (
     <Modal
       open
@@ -63,7 +78,7 @@ function UserModal({ user, defaultRole, isSelf, onClose }) {
     >
       <form id="user-form" onSubmit={submit} className="space-y-4">
         <Field label={t("fields.fullName")} htmlFor="u-name">
-          <Input id="u-name" required value={form.name} onChange={set("name")} />
+          <Input id="u-name" required minLength={2} maxLength={120} value={form.name} onChange={set("name")} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t("fields.email")} htmlFor="u-email">
@@ -94,9 +109,19 @@ function UserModal({ user, defaultRole, isSelf, onClose }) {
         >
           <div className="flex gap-2">
             <Input id="u-pass" dir="ltr" required={!user} minLength={8} value={form.password} onChange={set("password")} className="font-mono" />
-            <Button variant="secondary" onClick={() => setForm({ ...form, password: randomPassword() })} title={t("admin.users.generate")}>
+            <Button
+              variant="secondary"
+              onClick={() => setForm({ ...form, password: randomPassword() })}
+              title={t("admin.users.generate")}
+              aria-label={t("admin.users.generate")}
+            >
               <KeyRound className="size-4" />
             </Button>
+            {form.password && (
+              <Button variant="secondary" onClick={copyPassword} title={t("common.copy")} aria-label={t("common.copy")}>
+                {copied ? <Check className="size-4 text-emerald-600" /> : <Copy className="size-4" />}
+              </Button>
+            )}
           </div>
         </Field>
         {user && !isSelf && (
@@ -132,6 +157,18 @@ export default function UsersClient({ users, meId, newRole }) {
     if (ok) setDeleting(null);
   };
 
+  const copyPassword = async () => {
+    if (!form.password) return;
+    try {
+      await navigator.clipboard.writeText(form.password);
+      setCopied(true);
+      toast.success(t("common.copied"));
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // Clipboard API unavailable in non-secure context
+    }
+  };
+
   return (
     <>
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -139,6 +176,7 @@ export default function UsersClient({ users, meId, newRole }) {
           {TABS.map((key) => (
             <button
               key={key}
+              type="button"
               onClick={() => setTab(key)}
               className={cn(
                 "flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-semibold transition",
@@ -155,7 +193,7 @@ export default function UsersClient({ users, meId, newRole }) {
             <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
             <Input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("admin.users.search")} className="ps-9" />
           </div>
-          <Button onClick={() => setModal({ user: null, role: tab === "ALL" ? "CLIENT" : tab })}>
+          <Button onClick={() => setModal({ user: null, role: tab === "ALL" ? "CLIENT" : tab })} aria-label={t("admin.users.add")}>
             <Plus className="size-4" /> <span className="hidden sm:inline">{t("admin.users.add")}</span>
           </Button>
         </div>

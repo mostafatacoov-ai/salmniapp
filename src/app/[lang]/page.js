@@ -55,7 +55,7 @@ function HeroIllustration({ t, lang }) {
     { key: "p3", state: "current" },
     { key: "p4", state: "next" },
   ];
-  const checklist = DEFAULT_CHECKLIST[lang].slice(0, 3);
+  const checklist = (DEFAULT_CHECKLIST[lang] || DEFAULT_CHECKLIST.ar).slice(0, 3);
   return (
     <div className="relative mx-auto w-full max-w-md pb-28 sm:pb-20">
       <div className="relative rounded-3xl bg-white p-5 text-ink shadow-2xl shadow-ink/25">
@@ -111,7 +111,7 @@ function HeroIllustration({ t, lang }) {
 }
 
 function ReportPreview({ t, lang }) {
-  const checklist = DEFAULT_CHECKLIST[lang].slice(0, 5);
+  const checklist = (DEFAULT_CHECKLIST[lang] || DEFAULT_CHECKLIST.ar).slice(0, 5);
   return (
     <div className="card overflow-hidden">
       <div className="flex items-center justify-between gap-3 border-b border-slate-100 bg-canvas px-5 py-4">
@@ -229,7 +229,7 @@ export default async function LandingPage({ params }) {
                       {t("landing.ctaStart")} <ArrowRight className="size-5 rtl:rotate-180" />
                     </Button>
                   )}
-                  <Button href={`/${lang}/login`} size="lg" className="border border-white/50 bg-transparent shadow-none hover:bg-white/10">
+                  <Button href={`/${lang}/login`} variant="outline-inverse" size="lg">
                     {t("auth.signIn")}
                   </Button>
                 </>
@@ -347,7 +347,7 @@ export default async function LandingPage({ params }) {
                     {t("landing.ctaStart")}
                   </Button>
                 )}
-                <Button href={dashboard || `/${lang}/login`} size="lg" className="border border-white/40 bg-transparent shadow-none hover:bg-white/10">
+                <Button href={dashboard || `/${lang}/login`} variant="outline-inverse" size="lg">
                   {dashboard ? t("landing.goToDashboard") : t("auth.signIn")}
                 </Button>
               </div>

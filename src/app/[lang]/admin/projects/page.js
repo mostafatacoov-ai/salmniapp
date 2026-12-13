@@ -18,16 +18,20 @@ export default async function AdminProjectsPage({ params, searchParams }) {
   const t = createT(await getDictionary(lang));
   const [projects, people, settings] = await Promise.all([listProjects(user), listPeopleByRole(), getSettings()]);
 
+  const initialStatus = query.status || (query.filter === "notices" ? "NOTICES" : "ALL");
+  const openNew = query.new === "1";
+
   return (
     <>
       <PageHeader title={t("admin.projects.title")} subtitle={t("admin.projects.subtitle")} />
       <ProjectsClient
+        key={`${initialStatus}:${openNew ? "1" : "0"}`}
         projects={projects}
         people={people}
         feePercent={settings.advisoryFeePercent}
         defaultPhases={phasesFor(settings, lang)}
-        initialStatus={query.status || (query.filter === "notices" ? "NOTICES" : "ALL")}
-        openNew={query.new === "1"}
+        initialStatus={initialStatus}
+        openNew={openNew}
       />
     </>
   );

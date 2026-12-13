@@ -77,23 +77,31 @@ function UserMenu({ user }) {
   useEffect(() => {
     if (!open) return;
     const close = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
   return (
     <div className="relative" ref={ref}>
       <button
+        type="button"
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-2 rounded-full py-1 pe-2 ps-1 text-ink transition hover:bg-slate-100"
         aria-expanded={open}
+        aria-haspopup="menu"
+        aria-label={user.name}
       >
-        <Avatar name={user.name} className="!size-8" />
+        <Avatar name={user.name} className="size-8!" />
         <span className="hidden max-w-[10rem] truncate text-sm font-semibold lg:block">{user.name}</span>
         <ChevronDown className="hidden size-4 opacity-70 lg:block" />
       </button>
       {open && (
-        <div className="animate-fade-in absolute end-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-xl">
+        <div role="menu" className="animate-fade-in absolute end-0 top-full z-50 mt-2 w-64 overflow-hidden rounded-2xl border border-slate-200 bg-white text-slate-700 shadow-xl">
           <div className="border-b border-slate-100 px-4 py-3">
             <p className="truncate font-bold text-ink">{user.name}</p>
             <p className="truncate text-xs text-slate-500">{user.email}</p>
@@ -101,12 +109,15 @@ function UserMenu({ user }) {
           </div>
           <Link
             href={`/${lang}/account`}
+            role="menuitem"
             onClick={() => setOpen(false)}
             className="flex items-center gap-2.5 px-4 py-2.5 text-sm hover:bg-slate-50"
           >
             <UserRound className="size-4 text-slate-400" /> {t("nav.account")}
           </Link>
           <button
+            type="button"
+            role="menuitem"
             onClick={() => logout(lang)}
             className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"
           >

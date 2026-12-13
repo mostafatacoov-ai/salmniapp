@@ -10,8 +10,9 @@ export async function generateMetadata({ params }) {
   return { title: createT(await getDictionary(lang))("nav.inspectionQueue") };
 }
 
-export default async function AdvisorQueuePage({ params }) {
+export default async function AdvisorQueuePage({ params, searchParams }) {
   const { lang } = await params;
+  const { tab } = await searchParams;
   const user = await requirePageUser(lang, ["ADVISOR"]);
   const t = createT(await getDictionary(lang));
   const queue = await listMilestones(user, { statuses: ["READY_FOR_INSPECTION"], onlyActiveProjects: true });
@@ -19,7 +20,7 @@ export default async function AdvisorQueuePage({ params }) {
   return (
     <>
       <PageHeader title={t("advisor.queue.title")} subtitle={t("advisor.queue.subtitle")} />
-      <QueueTabs milestones={queue} meId={user._id} />
+      <QueueTabs key={tab || ""} milestones={queue} meId={user._id} initialTab={tab} />
     </>
   );
 }

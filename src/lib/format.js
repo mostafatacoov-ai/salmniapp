@@ -59,15 +59,18 @@ export function toDateTimeInput(value) {
 
 // Converts a datetime-local value typed in Cairo time to an ISO string.
 export function cairoLocalToISO(value) {
-  if (!value) return null;
+  if (!value || typeof value !== "string") return null;
   const [datePart, timePart = "00:00"] = value.split("T");
-  const [y, m, d] = datePart.split("-").map(Number);
-  const [hh, mm] = timePart.split(":").map(Number);
+  const [y, m, d] = (datePart || "").split("-").map(Number);
+  const [hh, mm] = (timePart || "00:00").split(":").map(Number);
+  if (![y, m, d, hh, mm].every(Number.isFinite)) return null;
   const guess = Date.UTC(y, m - 1, d, hh, mm);
+  if (Number.isNaN(guess)) return null;
   // Find Cairo's offset at that moment and correct for it.
   const asCairo = new Date(new Date(guess).toLocaleString("en-US", { timeZone: TIME_ZONE }));
   const asUtc = new Date(new Date(guess).toLocaleString("en-US", { timeZone: "UTC" }));
-  return new Date(guess - (asCairo - asUtc)).toISOString();
+  const result = new Date(guess - (asCairo - asUtc));
+  return Number.isNaN(result.getTime()) ? null : result.toISOString();
 }
 
 export function initials(name = "") {

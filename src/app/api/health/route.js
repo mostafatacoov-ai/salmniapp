@@ -6,16 +6,18 @@ export const dynamic = "force-dynamic";
 
 // Quick check after deploying: open /api/health in the browser.
 export async function GET() {
+  const isProd = process.env.NODE_ENV === "production";
   const checks = { app: "ok", database: "unknown", authSecret: hasAuthSecret() ? "set" : "MISSING" };
   if (!getMongoUri()) {
-    checks.database = "MONGODB_URI missing";
+    checks.database = isProd ? "error" : "MONGODB_URI missing";
   } else {
     try {
       await connectDB();
       await mongoose.connection.db.admin().ping();
       checks.database = "ok";
     } catch (err) {
-      checks.database = `error: ${err.message}`;
+      console.error("[health] database check failed:", err);
+      checks.database = isProd ? "error" : `error: ${err.message}`;
     }
   }
   const healthy = checks.database === "ok" && checks.authSecret === "set";

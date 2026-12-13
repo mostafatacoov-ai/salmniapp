@@ -20,7 +20,11 @@ export default async function SettingsPage({ params }) {
   return (
     <>
       <PageHeader title={t("admin.settings.title")} subtitle={t("admin.settings.subtitle")} />
-      <SettingsForm settings={settings} builtInPhases={DEFAULT_PHASES[lang]} builtInChecklist={DEFAULT_CHECKLIST[lang]} />
+      <SettingsForm
+        settings={settings}
+        builtInPhases={DEFAULT_PHASES[lang] || DEFAULT_PHASES.ar}
+        builtInChecklist={DEFAULT_CHECKLIST[lang] || DEFAULT_CHECKLIST.ar}
+      />
     </>
   );
 }

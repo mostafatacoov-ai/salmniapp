@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, Hammer } from "lucide-react";
+import { AlertTriangle, ArrowRight, CalendarClock, CheckCircle2, ExternalLink, Hammer } from "lucide-react";
 import { useT } from "@/components/TranslationProvider";
 import { InspectionCard } from "@/components/InspectionCard";
 import { RequestInspectionButton } from "@/components/RequestInspection";
@@ -63,7 +63,7 @@ export function NextSteps({ projects, milestones }) {
 }
 
 export function InspectionRequests({ milestones }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   const active = milestones.filter((m) => m.projectId?.status === "IN_PROGRESS");
   const pending = active.filter((m) => m.status === "PENDING").sort((a, b) => a.orderIndex - b.orderIndex);
   const waiting = active.filter((m) => m.status === "READY_FOR_INSPECTION");
@@ -79,6 +79,9 @@ export function InspectionRequests({ milestones }) {
             {pending.map((m) => (
               <InspectionCard key={m._id} milestone={m}>
                 <RequestInspectionButton milestone={m} />
+                <Button size="sm" variant="ghost" href={`/${lang}/contractor/projects/${m.projectId._id}`}>
+                  <ExternalLink className="size-4" /> {t("admin.scheduler.openProject")}
+                </Button>
               </InspectionCard>
             ))}
           </div>
@@ -95,7 +98,11 @@ export function InspectionRequests({ milestones }) {
         {waiting.length ? (
           <div className="space-y-3">
             {waiting.map((m) => (
-              <InspectionCard key={m._id} milestone={m} />
+              <InspectionCard key={m._id} milestone={m}>
+                <Button size="sm" variant="ghost" href={`/${lang}/contractor/projects/${m.projectId._id}`}>
+                  <ExternalLink className="size-4" /> {t("admin.scheduler.openProject")}
+                </Button>
+              </InspectionCard>
             ))}
           </div>
         ) : (

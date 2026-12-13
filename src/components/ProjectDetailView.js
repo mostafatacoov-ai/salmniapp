@@ -18,7 +18,7 @@ export function ProjectDetailView({ detail, role, backHref, backLabel }) {
     if (role === "CONTRACTOR" && active && ["PENDING", "FIX_REQUIRED"].includes(m.status)) {
       return <RequestInspectionButton milestone={m} />;
     }
-    if (role === "ADVISOR" && m.status === "READY_FOR_INSPECTION") {
+    if (role === "ADVISOR" && active && m.status === "READY_FOR_INSPECTION") {
       return (
         <Button size="sm" href={`/${lang}/advisor/inspections/${m._id}`}>
           <ClipboardCheck className="size-4" /> {t("advisor.startInspection")}

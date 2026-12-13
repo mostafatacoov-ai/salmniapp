@@ -25,12 +25,16 @@ export const POST = route(async (request) => {
   const settings = await getSettings();
   const percent = settings.advisoryFeePercent;
   const { phases = [], ...fields } = data;
+  const advisoryFee = feeFor(fields.totalContractValue, percent);
+  const zeroFee = advisoryFee === 0;
 
   const project = await Project.create({
     ...fields,
     advisoryFeePercent: percent,
-    advisoryFee: feeFor(fields.totalContractValue, percent),
-    status: "PENDING_FEE",
+    advisoryFee,
+    advisoryFeePaid: zeroFee,
+    feePaidAt: zeroFee ? new Date() : undefined,
+    status: zeroFee ? "IN_PROGRESS" : "PENDING_FEE",
   });
 
   if (phases.length) {

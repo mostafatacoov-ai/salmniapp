@@ -47,14 +47,15 @@ export function VisitList({ milestones, emptyTitle, emptyText }) {
   );
 }
 
-export function QueueTabs({ milestones, meId }) {
+export function QueueTabs({ milestones, meId, initialTab }) {
   const { t } = useT();
   const groups = {
     mine: milestones.filter((m) => m.advisorId?._id === meId),
     unassigned: milestones.filter((m) => !m.advisorId),
     all: milestones,
   };
-  const [tab, setTab] = useState(groups.mine.length ? "mine" : "unassigned");
+  const validTab = ["mine", "unassigned", "all"].includes(initialTab) ? initialTab : null;
+  const [tab, setTab] = useState(validTab || (groups.mine.length ? "mine" : "unassigned"));
 
   return (
     <>
@@ -62,6 +63,7 @@ export function QueueTabs({ milestones, meId }) {
         {Object.keys(groups).map((key) => (
           <button
             key={key}
+            type="button"
             onClick={() => setTab(key)}
             className={cn(
               "flex shrink-0 items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition",

@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { connectDB } from "./db";
 import { canReadProject, projectScope } from "./access";
 import { toPlain } from "./serialize";
@@ -52,7 +53,7 @@ export async function listProjects(user, { status } = {}) {
   return toPlain(projects);
 }
 
-export async function getProjectDetail(user, id) {
+export const getProjectDetail = cache(async (user, id) => {
   await connectDB();
   const project = await Project.findById(id)
     .populate("clientId", PERSON)
@@ -68,7 +69,7 @@ export async function getProjectDetail(user, id) {
   ]);
   await attachProgress([project]);
   return toPlain({ project, milestones, reports });
-}
+});
 
 // ---------- milestones ----------
 
@@ -105,7 +106,7 @@ export async function listMilestones(user, { statuses, advisorId, onlyActiveProj
   return toPlain(milestones);
 }
 
-export async function getMilestoneForInspection(user, id) {
+export const getMilestoneForInspection = cache(async (user, id) => {
   await connectDB();
   const milestone = await Milestone.findById(id)
     .populate({
@@ -121,14 +122,15 @@ export async function getMilestoneForInspection(user, id) {
   if (!milestone?.projectId || !canReadProject(user, milestone.projectId)) return null;
   const reports = await Report.find({ milestoneId: milestone._id }).populate("advisorId", "name").sort({ createdAt: -1 }).lean();
   return toPlain({ milestone, reports });
-}
+});
 
 // ---------- reports ----------
 
-export async function listReports(user, { projectId, advisorId, limit = 200 } = {}) {
+export async function listReports(user, { projectId, milestoneId, advisorId, limit = 200 } = {}) {
   await connectDB();
   const filter = {};
   if (projectId) filter.projectId = projectId;
+  if (milestoneId) filter.milestoneId = milestoneId;
   if (advisorId) filter.advisorId = advisorId;
   const ids = await scopedProjectIds(user);
   if (ids) filter.projectId = projectId ? (ids.some((i) => String(i) === String(projectId)) ? projectId : null) : { $in: ids };
@@ -173,6 +175,9 @@ export async function listPeopleByRole() {
 
 export async function adminStats() {
   await connectDB();
+  const activeProjects = await Project.find({ status: "IN_PROGRESS" }).select("_id").lean();
+  const activeIds = activeProjects.map((p) => p._id);
+
   const [projectsByStatus, usersByRole, fees, ready, unassigned, fix, notices] = await Promise.all([
     Project.aggregate([{ $group: { _id: "$status", count: { $sum: 1 } } }]),
     User.aggregate([{ $group: { _id: "$role", count: { $sum: 1 } } }]),
@@ -180,9 +185,9 @@ export async function adminStats() {
       { $match: { status: { $ne: "CANCELLED" } } },
       { $group: { _id: "$advisoryFeePaid", total: { $sum: "$advisoryFee" } } },
     ]),
-    Milestone.countDocuments({ status: "READY_FOR_INSPECTION" }),
-    Milestone.countDocuments({ status: "READY_FOR_INSPECTION", advisorId: null }),
-    Milestone.countDocuments({ status: "FIX_REQUIRED" }),
+    activeIds.length ? Milestone.countDocuments({ projectId: { $in: activeIds }, status: "READY_FOR_INSPECTION" }) : 0,
+    activeIds.length ? Milestone.countDocuments({ projectId: { $in: activeIds }, status: "READY_FOR_INSPECTION", advisorId: null }) : 0,
+    activeIds.length ? Milestone.countDocuments({ projectId: { $in: activeIds }, status: "FIX_REQUIRED" }) : 0,
     Project.countDocuments({ advisoryFeePaid: false, paymentNotifiedAt: { $ne: null }, status: { $ne: "CANCELLED" } }),
   ]);
   const byKey = (arr, field = "count") => Object.fromEntries(arr.map((r) => [String(r._id), r[field]]));

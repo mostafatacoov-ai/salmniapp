@@ -22,14 +22,22 @@ export const POST = route(async (request) => {
     throw new ApiError(409, "EMAIL_TAKEN", "An account with this email already exists");
   }
 
-  const user = await User.create({
-    name: data.name,
-    email: data.email,
-    phone: data.phone,
-    role: "CLIENT",
-    passwordHash: await hashPassword(data.password),
-    lastLoginAt: new Date(),
-  });
+  let user;
+  try {
+    user = await User.create({
+      name: data.name,
+      email: data.email,
+      phone: data.phone,
+      role: "CLIENT",
+      passwordHash: await hashPassword(data.password),
+      lastLoginAt: new Date(),
+    });
+  } catch (err) {
+    if (err?.code === 11000) {
+      throw new ApiError(409, "EMAIL_TAKEN", "An account with this email already exists");
+    }
+    throw err;
+  }
   await startSession(user);
 
   return json({ user: user.toJSON(), redirect: roleHome(lang, user.role) }, { status: 201 });

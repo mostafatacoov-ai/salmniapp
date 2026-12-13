@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import Link from "next/link";
 import { CalendarClock, CheckCircle2, ExternalLink, ShieldCheck } from "lucide-react";
 import { useT } from "@/components/TranslationProvider";
 import { InspectionCard } from "@/components/InspectionCard";
@@ -39,6 +40,7 @@ export default function SchedulerClient({ milestones, advisors, initialTab }) {
           ].map(([key, count]) => (
             <button
               key={key}
+              type="button"
               onClick={() => setTab(key)}
               className={cn(
                 "flex items-center gap-1.5 rounded-full px-4 py-1.5 text-sm font-semibold transition",
@@ -94,9 +96,9 @@ export default function SchedulerClient({ milestones, advisors, initialTab }) {
         ) : (
           <div className="px-5 py-6 text-sm text-slate-500">
             {t("admin.scheduler.noAdvisors")}{" "}
-            <a href={`/${lang}/admin/users?new=ADVISOR`} className="font-semibold text-primary hover:underline">
+            <Link href={`/${lang}/admin/users?new=ADVISOR`} className="font-semibold text-primary hover:underline">
               {t("admin.users.add")}
-            </a>
+            </Link>
           </div>
         )}
       </Card>

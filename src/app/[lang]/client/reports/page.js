@@ -19,7 +19,7 @@ export default async function ClientReportsPage({ params }) {
   return (
     <>
       <PageHeader title={t("client.reports.title")} subtitle={t("client.reports.subtitle")} />
-      <ReportsList reports={reports} emptyText={t("client.noReports")} />
+      <ReportsList reports={reports} emptyText={t("client.noReports")} projectBaseHref={`/${lang}/client/projects`} />
     </>
   );
 }

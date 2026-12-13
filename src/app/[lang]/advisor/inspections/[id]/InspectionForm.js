@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -19,12 +19,16 @@ import {
 } from "lucide-react";
 import { useT } from "@/components/TranslationProvider";
 import { useToast } from "@/components/Toast";
+import { ConfirmModal } from "@/components/Modal";
 import { MilestoneStatus } from "@/components/StatusBadges";
 import { ReportView } from "@/components/ReportView";
 import { Alert, Button, Card, CardHeader, Field, Textarea, cn } from "@/components/ui";
+import { api } from "@/lib/api-client";
 import { compressImage } from "@/lib/image-compress";
 import { errorMessage } from "@/lib/i18n";
-import { MAX_PHOTOS_PER_REPORT, MAX_PHOTO_BYTES } from "@/lib/constants";
+import { IMAGE_TYPES, MAX_PHOTOS_PER_REPORT, MAX_PHOTO_BYTES } from "@/lib/constants";
+
+const ACCEPTED_IMAGES = IMAGE_TYPES.join(",");
 
 function PhotoPicker({ photos, setPhotos }) {
   const { t } = useT();
@@ -40,17 +44,28 @@ function PhotoPicker({ photos, setPhotos }) {
     const room = MAX_PHOTOS_PER_REPORT - photos.length;
     if (files.length > room) toast.error(t("advisor.form.maxPhotos", { max: MAX_PHOTOS_PER_REPORT }));
     setWorking(true);
-    const added = [];
-    for (const file of files.slice(0, Math.max(room, 0))) {
-      const small = await compressImage(file);
-      if (small.size > MAX_PHOTO_BYTES) {
-        toast.error(t("errors.FILE_TOO_LARGE"));
-        continue;
+    try {
+      const added = [];
+      for (const file of files.slice(0, Math.max(room, 0))) {
+        if (!IMAGE_TYPES.includes(file.type)) {
+          toast.error(t("errors.FILE_TYPE"));
+          continue;
+        }
+        const small = await compressImage(file);
+        if (!IMAGE_TYPES.includes(small.type)) {
+          toast.error(t("errors.FILE_TYPE"));
+          continue;
+        }
+        if (small.size > MAX_PHOTO_BYTES) {
+          toast.error(t("errors.FILE_TOO_LARGE"));
+          continue;
+        }
+        added.push({ id: `${Date.now()}-${Math.random()}`, file: small, url: URL.createObjectURL(small) });
       }
-      added.push({ id: `${Date.now()}-${Math.random()}`, file: small, url: URL.createObjectURL(small) });
+      if (added.length) setPhotos((list) => [...list, ...added]);
+    } finally {
+      setWorking(false);
     }
-    setPhotos((list) => [...list, ...added]);
-    setWorking(false);
   };
 
   const remove = (id) =>
@@ -97,8 +112,8 @@ function PhotoPicker({ photos, setPhotos }) {
           </>
         )}
       </div>
-      <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={add} />
-      <input ref={galleryRef} type="file" accept="image/*" multiple className="hidden" onChange={add} />
+      <input ref={cameraRef} type="file" accept={ACCEPTED_IMAGES} capture="environment" className="hidden" onChange={add} />
+      <input ref={galleryRef} type="file" accept={ACCEPTED_IMAGES} multiple className="hidden" onChange={add} />
       <p className="mt-2 text-xs text-slate-500">{t("advisor.form.photosHint", { max: MAX_PHOTOS_PER_REPORT })}</p>
     </div>
   );
@@ -113,17 +128,34 @@ export default function InspectionForm({ milestone, reports, checklist }) {
   const [notes, setNotes] = useState("");
   const [photos, setPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(null);
+  const [confirmApprove, setConfirmApprove] = useState(false);
   const [error, setError] = useState("");
+  const photosRef = useRef([]);
+
+  useEffect(() => {
+    photosRef.current = photos;
+  }, [photos]);
+
+  useEffect(() => {
+    return () => {
+      photosRef.current.forEach((p) => URL.revokeObjectURL(p.url));
+    };
+  }, []);
 
   const open = milestone.status === "READY_FOR_INSPECTION" && project.status === "IN_PROGRESS";
   const failed = answers.filter((a) => a === false).length;
   const answered = answers.filter((a) => a !== null).length;
   const maps = [project.address, project.location].filter(Boolean).join(", ");
 
-  const submit = async (status) => {
+  const submit = async (status, { bypassConfirm = false } = {}) => {
     setError("");
     if (answered < checklist.length) return setError(t("advisor.form.answerAll"));
     if (status === "REJECTED" && notes.trim().length < 3) return setError(t("errors.NOTES_REQUIRED"));
+    if (status === "APPROVED" && failed > 0 && !bypassConfirm) {
+      setConfirmApprove(true);
+      return;
+    }
+    setConfirmApprove(false);
     setSubmitting(status);
     try {
       const fd = new FormData();
@@ -132,9 +164,7 @@ export default function InspectionForm({ milestone, reports, checklist }) {
       fd.append("notes", notes.trim());
       fd.append("checklist", JSON.stringify(checklist.map((label, i) => ({ label, passed: answers[i] === true }))));
       photos.forEach((p) => fd.append("photos", p.file, p.file.name));
-      const res = await fetch("/api/reports", { method: "POST", body: fd });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw Object.assign(new Error(data.error), { code: data.code });
+      await api("/reports", { method: "POST", formData: fd });
       photos.forEach((p) => URL.revokeObjectURL(p.url));
       toast.success(status === "APPROVED" ? t("advisor.form.approvedToast") : t("advisor.form.rejectedToast"));
       router.push(`/${lang}/advisor/inspections`);
@@ -304,6 +334,18 @@ export default function InspectionForm({ milestone, reports, checklist }) {
           </div>
         </>
       )}
+
+      <ConfirmModal
+        open={confirmApprove}
+        onClose={() => setConfirmApprove(false)}
+        onConfirm={() => submit("APPROVED", { bypassConfirm: true })}
+        loading={submitting === "APPROVED"}
+        tone="primary"
+        title={t("advisor.form.approveWithFailsTitle")}
+        text={t("advisor.form.approveWithFailsText", { count: failed })}
+        confirmLabel={t("advisor.form.approve")}
+        cancelLabel={t("common.cancel")}
+      />
     </div>
   );
 }

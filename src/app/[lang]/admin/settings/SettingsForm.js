@@ -51,7 +51,7 @@ export default function SettingsForm({ settings, builtInPhases, builtInChecklist
         <CardHeader title={t("admin.settings.feeTitle")} subtitle={t("admin.settings.feeSubtitle")} icon={Wallet} />
         <div className="space-y-4 p-5">
           <Field label={t("admin.settings.feePercent")} hint={t("admin.settings.feeHint")} htmlFor="s-fee">
-            <Input id="s-fee" type="number" min="0" max="100" step="0.1" dir="ltr" className="max-w-[10rem]" value={form.advisoryFeePercent} onChange={set("advisoryFeePercent")} />
+            <Input id="s-fee" type="number" required min="0" max="100" step="0.1" dir="ltr" className="max-w-[10rem]" value={form.advisoryFeePercent} onChange={set("advisoryFeePercent")} />
           </Field>
           <Field label={t("admin.settings.paymentInstructions")} hint={t("admin.settings.paymentHint")} htmlFor="s-pay">
             <Textarea id="s-pay" rows={5} value={form.paymentInstructions} onChange={set("paymentInstructions")} placeholder={t("admin.settings.paymentPlaceholder")} />
@@ -86,8 +86,8 @@ export default function SettingsForm({ settings, builtInPhases, builtInChecklist
       <Card>
         <CardHeader title={t("admin.settings.phasesTitle")} subtitle={t("admin.settings.phasesSubtitle")} icon={ListOrdered} />
         <div className="p-5">
-          <Field hint={t("admin.settings.listHint")}>
-            <Textarea rows={8} value={form.defaultPhases} onChange={set("defaultPhases")} placeholder={builtInPhases.join("\n")} />
+          <Field hint={t("admin.settings.listHint")} htmlFor="s-phases">
+            <Textarea id="s-phases" aria-label={t("admin.settings.phasesTitle")} rows={8} value={form.defaultPhases} onChange={set("defaultPhases")} placeholder={builtInPhases.join("\n")} />
           </Field>
         </div>
       </Card>
@@ -95,8 +95,8 @@ export default function SettingsForm({ settings, builtInPhases, builtInChecklist
       <Card>
         <CardHeader title={t("admin.settings.checklistTitle")} subtitle={t("admin.settings.checklistSubtitle")} icon={ClipboardList} />
         <div className="p-5">
-          <Field hint={t("admin.settings.listHint")}>
-            <Textarea rows={8} value={form.checklistItems} onChange={set("checklistItems")} placeholder={builtInChecklist.join("\n")} />
+          <Field hint={t("admin.settings.listHint")} htmlFor="s-checklist">
+            <Textarea id="s-checklist" aria-label={t("admin.settings.checklistTitle")} rows={8} value={form.checklistItems} onChange={set("checklistItems")} placeholder={builtInChecklist.join("\n")} />
           </Field>
         </div>
       </Card>

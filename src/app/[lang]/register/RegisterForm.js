@@ -36,7 +36,7 @@ export default function RegisterForm() {
     <form onSubmit={submit} className="space-y-4">
       {error && <Alert tone="red">{error}</Alert>}
       <Field label={t("fields.fullName")} htmlFor="name">
-        <Input id="name" required autoComplete="name" value={form.name} onChange={set("name")} />
+        <Input id="name" required minLength={2} maxLength={120} autoComplete="name" value={form.name} onChange={set("name")} />
       </Field>
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label={t("fields.email")} htmlFor="email">

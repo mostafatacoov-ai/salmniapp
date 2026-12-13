@@ -86,20 +86,22 @@ await base().extract(wordBox).resize({ height: 128 }).png(png).toFile(path.join(
 await base().extract(fullBox).resize({ width: 720 }).png(png).toFile(path.join(OUT, "logo.png"));
 
 // Icons: emblem centred on a white square with breathing room around the roofline.
-async function iconPng(size, padding = 0.12) {
+async function iconPng(size, padding = 0.12, pngOpts = png) {
   const inner = Math.round(size * (1 - padding * 2));
   const emblem = await base().extract(emblemBox).resize({ width: inner, height: inner, fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 0 } }).png().toBuffer();
-  return sharp({ create: { width: size, height: size, channels: 4, background: "#ffffff" } })
+  return sharp({ create: { width: size, height: size, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } } })
     .composite([{ input: emblem, gravity: "center" }])
-    .png(png)
+    .ensureAlpha()
+    .png(pngOpts)
     .toBuffer();
 }
 fs.writeFileSync(path.join(APP, "icon.png"), await iconPng(512));
 fs.writeFileSync(path.join(APP, "apple-icon.png"), await iconPng(180, 0.1));
 
-// favicon.ico holding 16, 32 and 48 px PNG images.
+// favicon.ico holding 16, 32 and 48 px RGBA PNG images (strict ICO decoders like Turbopack require RGBA).
 const sizes = [16, 32, 48];
-const images = await Promise.all(sizes.map((s) => iconPng(s, 0.04)));
+const icoPng = { compressionLevel: 9, palette: false };
+const images = await Promise.all(sizes.map((s) => iconPng(s, 0.04, icoPng)));
 const header = Buffer.alloc(6 + 16 * sizes.length);
 header.writeUInt16LE(0, 0);
 header.writeUInt16LE(1, 2);

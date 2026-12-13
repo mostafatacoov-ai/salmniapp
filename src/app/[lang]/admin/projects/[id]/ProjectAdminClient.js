@@ -17,6 +17,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useT } from "@/components/TranslationProvider";
+import { useToast } from "@/components/Toast";
 import { ConfirmModal, Modal } from "@/components/Modal";
 import { ScheduleModal } from "@/components/ScheduleModal";
 import { useAction } from "@/components/useAction";
@@ -24,7 +25,7 @@ import { ProjectSummary } from "@/components/ProjectCards";
 import { ProjectTimeline } from "@/components/ProjectTimeline";
 import { Alert, Button, Card, CardHeader, Field, Input, Select, Textarea } from "@/components/ui";
 import { api } from "@/lib/api-client";
-import { MILESTONE_STATUSES } from "@/lib/constants";
+import { CONTRACT_TYPES, MAX_CONTRACT_BYTES, MILESTONE_STATUSES } from "@/lib/constants";
 import { formatDateTime, formatMoney, toDateInput } from "@/lib/format";
 import { ProjectFormFields, projectFormState, projectPayload, useProjectForm } from "../ProjectForm";
 
@@ -71,7 +72,7 @@ function MilestoneModal({ open, onClose, milestone, projectId, onSaved }) {
     >
       <form id="milestone-form" onSubmit={submit} className="space-y-4">
         <Field label={t("fields.phaseTitle")} htmlFor="m-title">
-          <Input id="m-title" required value={form.title} onChange={set("title")} />
+          <Input id="m-title" required minLength={2} maxLength={160} value={form.title} onChange={set("title")} />
         </Field>
         <Field label={t("fields.description")} htmlFor="m-desc">
           <Textarea id="m-desc" value={form.description} onChange={set("description")} />
@@ -99,6 +100,7 @@ function MilestoneModal({ open, onClose, milestone, projectId, onSaved }) {
 
 export default function ProjectAdminClient({ detail, people, feePercent }) {
   const { t, lang } = useT();
+  const toast = useToast();
   const router = useRouter();
   const { project, milestones, reports } = detail;
   const { busy, run } = useAction();
@@ -122,30 +124,53 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    if (!CONTRACT_TYPES.includes(file.type)) {
+      toast.error(t("errors.FILE_TYPE"));
+      return;
+    }
+    if (file.size > MAX_CONTRACT_BYTES) {
+      toast.error(t("errors.FILE_TOO_LARGE"));
+      return;
+    }
     const fd = new FormData();
     fd.append("file", file);
     await run("contract", () => api(`/projects/${project._id}/contract`, { method: "POST", formData: fd }), t("admin.project.contractUploaded"));
   };
 
   const doConfirm = async () => {
+    let ok = false;
     if (confirm.kind === "deleteProject") {
-      const ok = await run("delete", () => api(`/projects/${project._id}`, { method: "DELETE" }), t("admin.project.deleted"));
-      if (ok) router.push(`/${lang}/admin/projects`);
+      ok = await run(
+        "delete",
+        () => api(`/projects/${project._id}`, { method: "DELETE" }),
+        t("admin.project.deleted"),
+        { refresh: false }
+      );
+      if (ok) {
+        setConfirm(null);
+        router.push(`/${lang}/admin/projects`);
+        router.refresh();
+      }
+      return;
     } else if (confirm.kind === "deletePhase") {
-      await run("deletePhase", () => api(`/milestones/${confirm.milestone._id}`, { method: "DELETE" }), t("admin.phase.deleted"));
+      ok = await run("deletePhase", () => api(`/milestones/${confirm.milestone._id}`, { method: "DELETE" }), t("admin.phase.deleted"));
+    } else if (confirm.kind === "removeContract") {
+      ok = await run("contract", () => api(`/projects/${project._id}/contract`, { method: "DELETE" }), t("admin.project.contractRemoved"));
+    } else if (confirm.kind === "rejectNotice") {
+      ok = await patchProject({ clearPaymentNotice: true }, t("admin.project.noticeRejected"));
     } else if (confirm.kind === "cancel") {
-      await patchProject({ status: "CANCELLED" }, t("common.saved"));
+      ok = await patchProject({ status: "CANCELLED" }, t("common.saved"));
     } else if (confirm.kind === "unpay") {
-      await patchProject({ advisoryFeePaid: false }, t("common.saved"));
+      ok = await patchProject({ advisoryFeePaid: false }, t("common.saved"));
     }
-    setConfirm(null);
+    if (ok) setConfirm(null);
   };
 
   const phaseActions = (m) => {
     const index = milestones.findIndex((x) => x._id === m._id);
     return (
       <>
-        {m.status === "READY_FOR_INSPECTION" && (
+        {project.status === "IN_PROGRESS" && m.status === "READY_FOR_INSPECTION" && (
           <Button size="sm" variant="accent" onClick={() => setScheduleFor(m)}>
             <CalendarClock className="size-4" /> {m.advisorId ? t("admin.schedule.change") : t("admin.schedule.assign")}
           </Button>
@@ -156,7 +181,7 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
         <Button
           size="sm"
           variant="ghost"
-          disabled={index === 0 || busy}
+          disabled={index === 0 || Boolean(busy)}
           onClick={() => run("move", () => api(`/milestones/${m._id}`, { method: "PATCH", body: { move: "up" } }))}
           aria-label={t("admin.phase.moveUp")}
         >
@@ -165,13 +190,19 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
         <Button
           size="sm"
           variant="ghost"
-          disabled={index === milestones.length - 1 || busy}
+          disabled={index === milestones.length - 1 || Boolean(busy)}
           onClick={() => run("move", () => api(`/milestones/${m._id}`, { method: "PATCH", body: { move: "down" } }))}
           aria-label={t("admin.phase.moveDown")}
         >
           <ArrowDown className="size-4" />
         </Button>
-        <Button size="sm" variant="ghost" className="text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setConfirm({ kind: "deletePhase", milestone: m })}>
+        <Button
+          size="sm"
+          variant="ghost"
+          className="text-red-600 hover:bg-red-50 hover:text-red-700"
+          onClick={() => setConfirm({ kind: "deletePhase", milestone: m })}
+          aria-label={t("common.delete")}
+        >
           <Trash2 className="size-4" />
         </Button>
       </>
@@ -193,9 +224,14 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
               amount: formatMoney(project.advisoryFee, lang),
             })}
           </p>
-          <Button size="sm" variant="success" className="mt-3" loading={busy === "project"} onClick={() => patchProject({ advisoryFeePaid: true }, t("admin.project.feeConfirmed"))}>
-            <CheckCircle2 className="size-4" /> {t("admin.project.confirmPayment")}
-          </Button>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button size="sm" variant="success" loading={busy === "project"} disabled={Boolean(busy)} onClick={() => patchProject({ advisoryFeePaid: true }, t("admin.project.feeConfirmed"))}>
+              <CheckCircle2 className="size-4" /> {t("admin.project.confirmPayment")}
+            </Button>
+            <Button size="sm" variant="danger-soft" disabled={Boolean(busy)} onClick={() => setConfirm({ kind: "rejectNotice" })}>
+              {t("admin.project.rejectNotice")}
+            </Button>
+          </div>
         </Alert>
       )}
 
@@ -209,9 +245,11 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
               subtitle={t("admin.project.phasesSubtitle")}
               icon={ListChecks}
               action={
-                <Button size="sm" onClick={() => setPhaseModal({ milestone: null })}>
-                  <Plus className="size-4" /> {t("admin.phase.add")}
-                </Button>
+                project.status !== "CANCELLED" && (
+                  <Button size="sm" onClick={() => setPhaseModal({ milestone: null })}>
+                    <Plus className="size-4" /> {t("admin.phase.add")}
+                  </Button>
+                )
               }
             />
             <div className="p-5">
@@ -237,6 +275,16 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
               <Button variant="secondary" onClick={() => fileRef.current?.click()} loading={busy === "contract"} className="justify-start">
                 <FileUp className="size-4" /> {project.contract?.fileId ? t("admin.project.replaceContract") : t("admin.project.uploadContract")}
               </Button>
+              {project.contract?.fileId && (
+                <Button
+                  variant="ghost"
+                  disabled={Boolean(busy)}
+                  onClick={() => setConfirm({ kind: "removeContract" })}
+                  className="justify-start text-red-600 hover:bg-red-50 hover:text-red-700"
+                >
+                  <Trash2 className="size-4" /> {t("admin.project.removeContract")}
+                </Button>
+              )}
               <input ref={fileRef} type="file" accept="application/pdf" className="hidden" onChange={uploadContract} />
             </div>
           </Card>
@@ -251,14 +299,14 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
                 <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-emerald-700">
                   <CheckCircle2 className="size-4" /> {t("admin.project.paidOn", { date: formatDateTime(project.feePaidAt, lang) })}
                 </p>
-                <Button size="sm" variant="ghost" className="mt-2" onClick={() => setConfirm({ kind: "unpay" })}>
+                <Button size="sm" variant="ghost" className="mt-2" disabled={Boolean(busy)} onClick={() => setConfirm({ kind: "unpay" })}>
                   {t("admin.project.markUnpaid")}
                 </Button>
               </>
             ) : (
               <>
                 <p className="mt-2 text-xs text-slate-500">{t("admin.project.feeHelp")}</p>
-                <Button variant="success" className="mt-3 w-full" loading={busy === "project"} onClick={() => patchProject({ advisoryFeePaid: true }, t("admin.project.feeConfirmed"))}>
+                <Button variant="success" className="mt-3 w-full" loading={busy === "project"} disabled={Boolean(busy)} onClick={() => patchProject({ advisoryFeePaid: true }, t("admin.project.feeConfirmed"))}>
                   <CheckCircle2 className="size-4" /> {t("admin.project.markPaid")}
                 </Button>
               </>
@@ -269,13 +317,21 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
             <h3 className="font-bold text-ink">{t("admin.project.statusTitle")}</h3>
             <div className="mt-3 grid gap-2">
               {project.status !== "COMPLETED" && project.status !== "CANCELLED" && (
-                <Button variant="secondary" onClick={() => patchProject({ status: "COMPLETED" }, t("common.saved"))} className="justify-start">
+                <Button
+                  variant="secondary"
+                  loading={busy === "project"}
+                  disabled={Boolean(busy)}
+                  onClick={() => patchProject({ status: "COMPLETED" }, t("common.saved"))}
+                  className="justify-start"
+                >
                   <CheckCircle2 className="size-4 text-emerald-600" /> {t("admin.project.markCompleted")}
                 </Button>
               )}
               {(project.status === "COMPLETED" || project.status === "CANCELLED") && (
                 <Button
                   variant="secondary"
+                  loading={busy === "project"}
+                  disabled={Boolean(busy)}
                   onClick={() => patchProject({ status: project.advisoryFeePaid ? "IN_PROGRESS" : "PENDING_FEE" }, t("common.saved"))}
                   className="justify-start"
                 >
@@ -283,11 +339,11 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
                 </Button>
               )}
               {project.status !== "CANCELLED" && (
-                <Button variant="danger-soft" onClick={() => setConfirm({ kind: "cancel" })} className="justify-start">
+                <Button variant="danger-soft" disabled={Boolean(busy)} onClick={() => setConfirm({ kind: "cancel" })} className="justify-start">
                   {t("admin.project.cancel")}
                 </Button>
               )}
-              <Button variant="ghost" className="justify-start text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setConfirm({ kind: "deleteProject" })}>
+              <Button variant="ghost" disabled={Boolean(busy)} className="justify-start text-red-600 hover:bg-red-50 hover:text-red-700" onClick={() => setConfirm({ kind: "deleteProject" })}>
                 <Trash2 className="size-4" /> {t("admin.project.delete")}
               </Button>
             </div>
@@ -312,7 +368,14 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
         }
       >
         <form id="edit-project" onSubmit={saveProject}>
-          <ProjectFormFields form={form} setForm={setForm} people={people} feePercent={project.advisoryFeePercent ?? feePercent} feeLocked={project.advisoryFeePaid} />
+          <ProjectFormFields
+            form={form}
+            setForm={setForm}
+            people={people}
+            currentProject={project}
+            feePercent={project.advisoryFeePercent ?? feePercent}
+            feeLocked={project.advisoryFeePaid}
+          />
         </form>
       </Modal>
 

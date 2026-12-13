@@ -27,18 +27,20 @@ export default async function ClientDashboard({ params }) {
   ]);
 
   const live = projects.filter((p) => p.status !== "CANCELLED");
-  const unpaid = live.filter((p) => !p.advisoryFeePaid && !p.paymentNotifiedAt);
+  const allUnpaid = live.filter((p) => !p.advisoryFeePaid);
+  const unnotified = allUnpaid.filter((p) => !p.paymentNotifiedAt);
   const approved = live.reduce((s, p) => s + p.progress.approved, 0);
   const waiting = live.reduce((s, p) => s + p.progress.ready, 0);
-  const due = unpaid.reduce((s, p) => s + p.advisoryFee, 0);
+  const due = allUnpaid.reduce((s, p) => s + p.advisoryFee, 0);
+  const unnotifiedDue = unnotified.reduce((s, p) => s + p.advisoryFee, 0);
 
   return (
     <>
       <PageHeader title={t("client.dashboard.title", { name: user.name.split(" ")[0] })} subtitle={t("client.dashboard.subtitle")} />
 
-      {unpaid.length > 0 && (
+      {unnotified.length > 0 && (
         <Alert tone="amber" icon={Wallet} title={t("client.feeDueTitle")} className="mb-6">
-          <p>{t("client.feeDueSummary", { count: unpaid.length, amount: formatMoney(due, lang) })}</p>
+          <p>{t("client.feeDueSummary", { count: unnotified.length, amount: formatMoney(unnotifiedDue, lang) })}</p>
           <Button href={`/${lang}/client/billing`} size="sm" variant="accent" className="mt-3">
             {t("client.goToBilling")}
           </Button>
@@ -103,7 +105,7 @@ export default async function ClientDashboard({ params }) {
                 />
                 <div className="space-y-3 p-5">
                   {reports.length ? (
-                    reports.map((r) => <ReportView key={r._id} report={r} showPhase compact />)
+                    reports.map((r) => <ReportView key={r._id} report={r} showPhase compact projectBaseHref={`/${lang}/client/projects`} />)
                   ) : (
                     <p className="text-center text-sm text-slate-500">{t("client.noReports")}</p>
                   )}

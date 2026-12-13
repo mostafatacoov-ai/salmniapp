@@ -9,9 +9,11 @@ export const POST = route(async (request) => {
   const { email, password } = loginSchema.parse(body);
   const lang = body.lang === "en" ? "en" : "ar";
 
-  // Counts every attempt; a successful sign-in clears the counter, so only failures add up.
-  const limitKey = `login:${clientIp(request)}:${email}`;
-  if (!rateLimit(limitKey, { limit: 8 })) {
+  // Counts every attempt; a successful sign-in clears the per-account counter, while the IP counter blocks password spraying.
+  const ip = clientIp(request);
+  const ipKey = `login:ip:${ip}`;
+  const limitKey = `login:${ip}:${email}`;
+  if (!rateLimit(ipKey, { limit: 25 }) || !rateLimit(limitKey, { limit: 8 })) {
     throw new ApiError(429, "RATE_LIMITED", "Too many attempts. Try again in a few minutes.");
   }
 

@@ -40,7 +40,7 @@ export default function SetupForm() {
       </Alert>
       {error && <Alert tone="red">{error}</Alert>}
       <Field label={t("fields.fullName")} htmlFor="name">
-        <Input id="name" required value={form.name} onChange={set("name")} />
+        <Input id="name" required minLength={2} maxLength={120} value={form.name} onChange={set("name")} />
       </Field>
       <Field label={t("fields.email")} htmlFor="email">
         <Input id="email" type="email" required dir="ltr" autoComplete="email" value={form.email} onChange={set("email")} />

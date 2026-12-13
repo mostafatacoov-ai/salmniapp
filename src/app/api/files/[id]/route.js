@@ -19,13 +19,16 @@ export const GET = route(async (request, { params }) => {
   const download = request.nextUrl.searchParams.get("download") === "1" || !INLINE_TYPES.has(type);
   const encoded = encodeURIComponent(file.filename);
 
-  return new Response(fileStream(file._id), {
-    headers: {
-      "Content-Type": type,
-      "Content-Length": String(file.length),
-      "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${encoded}`,
-      "Cache-Control": "private, max-age=86400",
-      "X-Content-Type-Options": "nosniff",
-    },
-  });
+  const headers = {
+    "Content-Type": type,
+    "Content-Length": String(file.length),
+    "Content-Disposition": `${download ? "attachment" : "inline"}; filename*=UTF-8''${encoded}`,
+    "Cache-Control": "private, no-store",
+    "X-Content-Type-Options": "nosniff",
+  };
+  if (!download && type === "application/pdf") {
+    headers["Content-Security-Policy"] = "sandbox";
+  }
+
+  return new Response(fileStream(file._id), { headers });
 });

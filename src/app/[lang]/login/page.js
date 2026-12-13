@@ -3,6 +3,7 @@ import { Sparkles } from "lucide-react";
 import { getDictionary } from "@/lib/dictionaries";
 import { createT } from "@/lib/i18n";
 import { connectDB } from "@/lib/db";
+import { getSettings } from "@/lib/settings";
 import { AuthFrame } from "@/components/AuthFrame";
 import { Alert } from "@/components/ui";
 import User from "@/lib/models/User";
@@ -14,12 +15,20 @@ export async function generateMetadata({ params }) {
   return { title: t("auth.signIn") };
 }
 
-async function setupNeeded() {
+async function loadLoginContext() {
   try {
     await connectDB();
-    return !(await User.exists({ role: "ADMIN", isActive: true, passwordHash: { $exists: true, $nin: [null, ""] } }));
+    const [hasAdmin, settings] = await Promise.all([
+      User.exists({ role: "ADMIN", isActive: true, passwordHash: { $exists: true, $nin: [null, ""] } }),
+      getSettings(),
+    ]);
+    return {
+      firstRun: !hasAdmin,
+      signupOpen: settings?.allowClientSignup !== false,
+      support: { email: settings?.supportEmail || "", phone: settings?.supportPhone || "" },
+    };
   } catch {
-    return false;
+    return { firstRun: false, signupOpen: true, support: { email: "", phone: "" } };
   }
 }
 
@@ -29,7 +38,7 @@ export default async function LoginPage({ params, searchParams }) {
   const t = createT(await getDictionary(lang));
   // Only allow redirects back into this site.
   const safeNext = typeof next === "string" && /^\/(ar|en)\//.test(next) && !next.startsWith("//") ? next : null;
-  const firstRun = await setupNeeded();
+  const { firstRun, signupOpen, support } = await loadLoginContext();
 
   return (
     <AuthFrame lang={lang} t={t} title={t("auth.welcomeBack")} subtitle={t("auth.signInText")}>
@@ -40,7 +49,7 @@ export default async function LoginPage({ params, searchParams }) {
           </Link>
         </Alert>
       )}
-      <LoginForm next={safeNext} />
+      <LoginForm next={safeNext} signupOpen={signupOpen} support={support} />
     </AuthFrame>
   );
 }

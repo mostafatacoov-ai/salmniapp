@@ -16,14 +16,16 @@ export default async function SchedulerPage({ params, searchParams }) {
   const user = await requirePageUser(lang, ["ADMIN"]);
   const t = createT(await getDictionary(lang));
   const [milestones, people] = await Promise.all([
-    listMilestones(user, { statuses: ["READY_FOR_INSPECTION", "FIX_REQUIRED"] }),
+    listMilestones(user, { statuses: ["READY_FOR_INSPECTION", "FIX_REQUIRED"], onlyActiveProjects: true }),
     listPeopleByRole(),
   ]);
+
+  const initialTab = tab === "fix" ? "fix" : "ready";
 
   return (
     <>
       <PageHeader title={t("admin.scheduler.title")} subtitle={t("admin.scheduler.subtitle")} />
-      <SchedulerClient milestones={milestones} advisors={people.advisors} initialTab={tab === "fix" ? "fix" : "ready"} />
+      <SchedulerClient key={initialTab} milestones={milestones} advisors={people.advisors} initialTab={initialTab} />
     </>
   );
 }

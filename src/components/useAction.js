@@ -13,12 +13,12 @@ export function useAction() {
   const router = useRouter();
   const [busy, setBusy] = useState(null);
 
-  const run = async (key, fn, successMessage) => {
+  const run = async (key, fn, successMessage, { refresh = true } = {}) => {
     setBusy(key);
     try {
       const result = await fn();
       if (successMessage) toast.success(successMessage);
-      router.refresh();
+      if (refresh) router.refresh();
       return result ?? true;
     } catch (err) {
       toast.error(errorMessage(err, t));

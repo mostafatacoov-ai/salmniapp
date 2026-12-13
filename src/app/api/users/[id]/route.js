@@ -26,13 +26,36 @@ export const PATCH = route(async (request, { params }) => {
     user.email = data.email;
   }
   if (data.name) user.name = data.name;
-  if (data.role) user.role = data.role;
+  if (data.role && data.role !== user.role) {
+    const inUse =
+      (await Project.exists({ $or: [{ clientId: user._id }, { contractorId: user._id }, { advisorId: user._id }] })) ||
+      (await Report.exists({ advisorId: user._id })) ||
+      (await Milestone.exists({ advisorId: user._id }));
+    if (inUse) {
+      throw new ApiError(409, "USER_IN_USE", "Cannot change the role of a user linked to projects, inspections, or reports.");
+    }
+    user.role = data.role;
+  }
   if (data.phone !== undefined) user.phone = data.phone;
   if (data.company !== undefined) user.company = data.company;
+
+  const beingDeactivated = data.isActive === false && user.isActive;
   if (data.isActive !== undefined) user.isActive = data.isActive;
-  if (data.password) user.passwordHash = await hashPassword(data.password);
+  if (data.password) {
+    user.passwordHash = await hashPassword(data.password);
+    user.tokenVersion = (user.tokenVersion || 0) + 1;
+  }
 
   await user.save();
+
+  // Unassign deactivated advisors from waiting inspections so they return to the unassigned queue.
+  if (beingDeactivated && user.role === "ADVISOR") {
+    await Milestone.updateMany(
+      { advisorId: user._id, status: "READY_FOR_INSPECTION" },
+      { $unset: { advisorId: 1, scheduledFor: 1 } }
+    );
+  }
+
   return json({ user: user.toJSON() });
 });
 
@@ -52,7 +75,7 @@ export const DELETE = route(async (_request, { params }) => {
     throw new ApiError(409, "USER_IN_USE", "This user is linked to projects or reports. Disable the account instead.");
   }
 
-  await Milestone.updateMany({ advisorId: user._id }, { $unset: { advisorId: 1 } });
+  await Milestone.updateMany({ advisorId: user._id }, { $unset: { advisorId: 1, scheduledFor: 1 } });
   await user.deleteOne();
   return json({ ok: true });
 });

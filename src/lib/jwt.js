@@ -18,8 +18,8 @@ function secretKey() {
   return new TextEncoder().encode(DEV_SECRET);
 }
 
-export async function signSession({ sub, role, name }) {
-  return new SignJWT({ role, name })
+export async function signSession({ sub, role, name, ver = 0 }) {
+  return new SignJWT({ role, name, ver: Number(ver) || 0 })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(sub)
     .setIssuedAt()
@@ -32,7 +32,7 @@ export async function verifySession(token) {
   try {
     const { payload } = await jwtVerify(token, secretKey(), { algorithms: ["HS256"] });
     if (!payload.sub || !payload.role) return null;
-    return { sub: payload.sub, role: payload.role, name: payload.name };
+    return { sub: payload.sub, role: payload.role, name: payload.name, ver: Number(payload.ver) || 0 };
   } catch {
     return null;
   }

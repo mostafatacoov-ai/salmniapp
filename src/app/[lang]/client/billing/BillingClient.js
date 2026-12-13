@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { CheckCircle2, Clock, Landmark, Mail, Phone, Send, ShieldCheck, Wallet } from "lucide-react";
 import { useT } from "@/components/TranslationProvider";
 import { Modal } from "@/components/Modal";
@@ -56,7 +57,7 @@ function PayModal({ project, instructions, onClose }) {
       </div>
       <form id="pay-form" onSubmit={submit} className="mt-4">
         <Field label={t("client.billing.reference")} hint={t("client.billing.referenceHint")} htmlFor="pay-ref">
-          <Input id="pay-ref" required minLength={2} value={reference} onChange={(e) => setReference(e.target.value)} />
+          <Input id="pay-ref" required minLength={2} maxLength={200} value={reference} onChange={(e) => setReference(e.target.value)} />
         </Field>
       </form>
     </Modal>
@@ -85,7 +86,9 @@ export default function BillingClient({ projects, instructions, support }) {
           <Card key={p._id} className="p-5">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div className="min-w-0">
-                <h3 className="truncate text-lg font-bold text-ink">{p.title}</h3>
+                <Link href={`/${lang}/client/projects/${p._id}`} className="block truncate text-lg font-bold text-ink hover:text-primary">
+                  {p.title}
+                </Link>
                 <p className="text-sm text-slate-500">{formatDate(p.createdAt, lang)}</p>
               </div>
               <FeeBadge project={p} />

@@ -9,7 +9,14 @@ export function getMongoUri() {
 }
 
 export async function connectDB() {
-  if (cache.conn && mongoose.connection.readyState === 1) return cache.conn;
+  const state = mongoose.connection.readyState;
+  if (cache.conn && state === 1) return cache.conn;
+
+  // Reset stale cached connection/promise if MongoDB disconnected or closed.
+  if (state !== 1 && state !== 2) {
+    cache.conn = null;
+    cache.promise = null;
+  }
 
   const uri = getMongoUri();
   if (!uri) {
@@ -22,7 +29,18 @@ export async function connectDB() {
         dbName: process.env.MONGODB_DB || "salimni",
         serverSelectionTimeoutMS: 15000,
       })
+      .then((conn) => {
+        if (!cache.listenerAttached) {
+          cache.listenerAttached = true;
+          mongoose.connection.on("disconnected", () => {
+            cache.conn = null;
+            cache.promise = null;
+          });
+        }
+        return conn;
+      })
       .catch((err) => {
+        cache.conn = null;
         cache.promise = null;
         throw err;
       });

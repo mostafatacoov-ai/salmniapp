@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Check, X, UserRound } from "lucide-react";
 import { useT } from "./TranslationProvider";
 import { ReportStatus } from "./StatusBadges";
@@ -7,9 +8,10 @@ import { PhotoGrid } from "./Photos";
 import { formatDateTime } from "@/lib/format";
 import { cn } from "./ui";
 
-export function ReportView({ report, showPhase = false, compact = false }) {
+export function ReportView({ report, showPhase = false, compact = false, projectBaseHref }) {
   const { t, lang } = useT();
   const failed = report.checklist?.filter((c) => !c.passed).length || 0;
+  const projectHref = projectBaseHref && report.projectId?._id ? `${projectBaseHref}/${report.projectId._id}` : null;
 
   return (
     <div
@@ -28,7 +30,15 @@ export function ReportView({ report, showPhase = false, compact = false }) {
         <span className="text-xs text-slate-500">{formatDateTime(report.createdAt, lang)}</span>
       </div>
 
-      {showPhase && report.projectId?.title && <p className="mt-1 text-xs font-semibold text-primary">{report.projectId.title}</p>}
+      {showPhase &&
+        report.projectId?.title &&
+        (projectHref ? (
+          <Link href={projectHref} className="mt-1 inline-block text-xs font-semibold text-primary hover:underline">
+            {report.projectId.title}
+          </Link>
+        ) : (
+          <p className="mt-1 text-xs font-semibold text-primary">{report.projectId.title}</p>
+        ))}
 
       <p className="mt-2 flex items-center gap-1.5 text-xs text-slate-500">
         <UserRound className="size-3.5" />

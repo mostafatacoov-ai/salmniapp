@@ -23,7 +23,12 @@ export function roleHome(lang, role) {
 }
 
 export async function startSession(user) {
-  const token = await signSession({ sub: String(user._id), role: user.role, name: user.name });
+  const token = await signSession({
+    sub: String(user._id),
+    role: user.role,
+    name: user.name,
+    ver: user.tokenVersion || 0,
+  });
   const store = await cookies();
   store.set(SESSION_COOKIE, token, sessionCookieOptions());
 }
@@ -45,7 +50,9 @@ export const getCurrentUser = cache(async () => {
   if (!session) return null;
   await connectDB();
   const user = await User.findById(session.sub).lean();
-  if (!user || !user.isActive || user.role !== session.role) return null;
+  if (!user || !user.isActive || user.role !== session.role || (user.tokenVersion || 0) !== (session.ver || 0)) {
+    return null;
+  }
   const plain = toPlain(user);
   delete plain.__v;
   return plain;

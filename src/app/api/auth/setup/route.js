@@ -21,13 +21,44 @@ export const POST = route(async (request) => {
   const data = setupSchema.parse(body);
   const lang = body.lang === "en" ? "en" : "ar";
 
-  const passwordHash = await hashPassword(data.password);
-  const user = await User.findOneAndUpdate(
-    { email: data.email },
-    { $set: { name: data.name, role: "ADMIN", isActive: true, passwordHash, lastLoginAt: new Date() } },
-    { upsert: true, returnDocument: "after" }
-  );
-  await startSession(user);
+  // Refuse to silently overwrite or promote an existing user account.
+  if (await User.exists({ email: data.email })) {
+    throw new ApiError(409, "EMAIL_TAKEN", "An account with this email already exists");
+  }
 
+  const passwordHash = await hashPassword(data.password);
+  // Re-check immediately before inserting to narrow TOCTOU window, then verify we are the only active admin.
+  if (!(await setupNeeded())) throw new ApiError(403, "SETUP_DONE", "Setup is already complete");
+
+  let user;
+  try {
+    user = await User.create({
+      name: data.name,
+      email: data.email,
+      role: "ADMIN",
+      isActive: true,
+      passwordHash,
+      lastLoginAt: new Date(),
+    });
+  } catch (err) {
+    if (err?.code === 11000) {
+      throw new ApiError(409, "EMAIL_TAKEN", "An account with this email already exists");
+    }
+    throw err;
+  }
+
+  // If a concurrent setup request won the race, roll back the duplicate admin.
+  const otherAdmin = await User.exists({
+    _id: { $ne: user._id },
+    role: "ADMIN",
+    isActive: true,
+    passwordHash: { $exists: true, $nin: [null, ""] },
+  });
+  if (otherAdmin) {
+    await user.deleteOne();
+    throw new ApiError(403, "SETUP_DONE", "Setup is already complete");
+  }
+
+  await startSession(user);
   return json({ user: user.toJSON(), redirect: roleHome(lang, "ADMIN") }, { status: 201 });
 });

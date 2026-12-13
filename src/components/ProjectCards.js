@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Download, FileText, HardHat, MapPin, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowRight, CalendarDays, Download, ExternalLink, FileText, HardHat, MapPin, ShieldCheck, UserRound } from "lucide-react";
 import { useT } from "./TranslationProvider";
 import { FeeBadge, MilestoneStatus, ProjectStatus } from "./StatusBadges";
 import { fileUrl } from "./Photos";
@@ -79,16 +79,26 @@ export function ProjectSummary({ project, showParties = true }) {
             {project.completedAt && <InfoRow label={t("project.completedOn")}>{formatDate(project.completedAt, lang)}</InfoRow>}
           </dl>
           {project.contract?.fileId ? (
-            <a
-              href={fileUrl(project.contract.fileId)}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mt-4 flex items-center gap-3 rounded-xl border border-slate-200 p-3 text-sm transition hover:border-primary hover:bg-primary-50"
-            >
-              <FileText className="size-5 text-primary" />
-              <span className="min-w-0 flex-1 truncate font-semibold text-slate-700">{project.contract.name || t("project.contract")}</span>
-              <Download className="size-4 text-slate-400" />
-            </a>
+            <div className="mt-4 flex items-center gap-2 rounded-xl border border-slate-200 p-3 text-sm">
+              <a
+                href={fileUrl(project.contract.fileId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex min-w-0 flex-1 items-center gap-3 text-slate-700 transition hover:text-primary"
+              >
+                <FileText className="size-5 shrink-0 text-primary" />
+                <span className="min-w-0 flex-1 truncate font-semibold">{project.contract.name || t("project.contract")}</span>
+                <ExternalLink className="size-4 shrink-0 text-slate-400" aria-label={t("common.view")} />
+              </a>
+              <a
+                href={fileUrl(project.contract.fileId, true)}
+                className="rounded-lg p-1.5 text-slate-500 transition hover:bg-primary-50 hover:text-primary"
+                aria-label={t("common.download")}
+                title={t("common.download")}
+              >
+                <Download className="size-4" />
+              </a>
+            </div>
           ) : (
             <p className="mt-4 flex items-center gap-2 text-sm text-slate-400">
               <FileText className="size-4" /> {t("project.noContract")}

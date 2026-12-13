@@ -19,7 +19,7 @@ export default async function AdvisorReportsPage({ params }) {
   return (
     <>
       <PageHeader title={t("advisor.reports.title")} subtitle={t("advisor.reports.subtitle")} />
-      <ReportsList reports={reports} emptyText={t("advisor.reports.empty")} />
+      <ReportsList reports={reports} emptyText={t("advisor.reports.empty")} projectBaseHref={`/${lang}/advisor/projects`} />
     </>
   );
 }

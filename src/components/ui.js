@@ -9,6 +9,7 @@ export function cn(...args) {
 const BUTTON_VARIANTS = {
   primary: "bg-primary text-white hover:bg-primary-dark shadow-sm shadow-primary/25",
   secondary: "bg-white text-slate-700 border border-slate-200 hover:bg-slate-50 hover:border-slate-300",
+  "outline-inverse": "border border-white/50 bg-transparent text-white hover:bg-white/10",
   // Approval Amber Gold: the main call to action (e.g. "create a client account").
   accent: "bg-accent text-ink hover:bg-accent-dark shadow-sm shadow-accent/30",
   danger: "bg-red-600 text-white hover:bg-red-700 shadow-sm",
@@ -32,6 +33,14 @@ export function Button({ href, variant = "primary", size = "md", className, chil
     className
   );
   if (href) {
+    const isNative = /^(mailto:|tel:|https?:\/\/)/i.test(href) || props.target === "_blank";
+    if (isNative) {
+      return (
+        <a href={href} className={classes} {...props}>
+          {children}
+        </a>
+      );
+    }
     return (
       <Link href={href} className={classes} {...props}>
         {children}
