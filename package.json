@@ -1,23 +1,37 @@
 {
-  "name": "salimni-backend",
+  "name": "salimni",
   "version": "1.0.0",
-  "description": "",
-  "main": "server.js",
-  "scripts": {
-    "start": "node server.js",
-    "dev": "node --watch server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+  "private": true,
+  "description": "Salimni - kitchen manufacturing tracking platform. One Next.js app: website, portals and API together.",
+  "type": "module",
+  "engines": {
+    "node": ">=20.9.0"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "commonjs",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "postbuild": "node scripts/postbuild.mjs",
+    "start": "node scripts/start.mjs",
+    "lint": "eslint",
+    "create-admin": "node scripts/create-admin.mjs",
+    "seed:demo": "node scripts/seed-demo.mjs",
+    "package": "node scripts/package.mjs"
+  },
   "dependencies": {
-    "@google-cloud/storage": "^7.21.0",
-    "cors": "^2.8.6",
-    "dotenv": "^17.4.2",
-    "express": "^5.2.1",
+    "@tailwindcss/postcss": "^4.3.1",
+    "bcryptjs": "^3.0.3",
+    "clsx": "^2.1.1",
+    "jose": "^6.3.1",
+    "lucide-react": "^1.21.0",
     "mongoose": "^9.7.1",
-    "multer": "^2.2.0"
+    "next": "16.2.9",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "tailwindcss": "^4.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "^9",
+    "eslint-config-next": "16.2.9"
   }
 }

@@ -1,0 +1,63 @@
+import "server-only";
+import { Readable } from "node:stream";
+import mongoose from "mongoose";
+import { ApiError } from "./api";
+
+// Files (contracts, inspection photos) are stored inside MongoDB with GridFS.
+// They survive redeploys and need no extra storage service.
+function bucket() {
+  return new mongoose.mongo.GridFSBucket(mongoose.connection.db, { bucketName: "files" });
+}
+
+function cleanName(name) {
+  const base = String(name || "file").split(/[\\/]/).pop();
+  return base.replace(/[^\p{L}\p{N}._ -]+/gu, "_").slice(0, 120) || "file";
+}
+
+export function checkFile(file, { types, maxBytes }) {
+  if (!file || typeof file === "string" || typeof file.arrayBuffer !== "function") {
+    throw new ApiError(400, "VALIDATION", "No file uploaded");
+  }
+  if (!types.includes(file.type)) throw new ApiError(400, "FILE_TYPE", "This file type is not allowed");
+  if (file.size > maxBytes) throw new ApiError(400, "FILE_TOO_LARGE", "File is too large");
+  if (file.size === 0) throw new ApiError(400, "VALIDATION", "File is empty");
+}
+
+export async function saveFile(file, metadata = {}) {
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const name = cleanName(file.name);
+  const upload = bucket().openUploadStream(name, {
+    metadata: { ...metadata, contentType: file.type, size: buffer.length },
+  });
+  await new Promise((resolve, reject) => {
+    upload.once("error", reject);
+    upload.once("finish", resolve);
+    upload.end(buffer);
+  });
+  return { fileId: upload.id, name, contentType: file.type };
+}
+
+export async function findFile(id) {
+  if (!mongoose.isValidObjectId(id)) return null;
+  const files = await bucket()
+    .find({ _id: new mongoose.Types.ObjectId(String(id)) })
+    .limit(1)
+    .toArray();
+  return files[0] || null;
+}
+
+export function fileStream(id) {
+  const stream = bucket().openDownloadStream(new mongoose.Types.ObjectId(String(id)));
+  return Readable.toWeb(stream);
+}
+
+export async function deleteFiles(ids) {
+  const b = bucket();
+  for (const id of ids.filter(Boolean)) {
+    try {
+      await b.delete(new mongoose.Types.ObjectId(String(id)));
+    } catch {
+      // already gone
+    }
+  }
+}

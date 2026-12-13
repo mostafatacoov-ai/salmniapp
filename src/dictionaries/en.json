@@ -1,0 +1,624 @@
+{
+  "meta": {
+    "brand": "Salimni",
+    "title": "Salimni | Kitchen manufacturing you can trust",
+    "description": "Salimni inspects every phase of your custom kitchen on-site, so you only pay for work that passes."
+  },
+  "common": {
+    "switchLanguage": "Switch language",
+    "otherLanguage": "عربي",
+    "save": "Save",
+    "saveChanges": "Save changes",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "close": "Close",
+    "delete": "Delete",
+    "edit": "Edit",
+    "open": "Open",
+    "download": "Download",
+    "select": "Select…",
+    "status": "Status",
+    "actions": "Actions",
+    "all": "All",
+    "viewAll": "View all",
+    "noResults": "Nothing matches your filters",
+    "notAssigned": "Not assigned"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "projects": "Projects",
+    "scheduler": "Inspections",
+    "users": "Users",
+    "settings": "Settings",
+    "myProjects": "My projects",
+    "reports": "Reports",
+    "billing": "Payments",
+    "inspectionRequests": "Inspection requests",
+    "defects": "Defects",
+    "route": "My route",
+    "inspectionQueue": "Inspection queue",
+    "myReports": "My reports",
+    "account": "My account",
+    "logout": "Sign out"
+  },
+  "roles": {
+    "ADMIN": "Admin",
+    "CLIENT": "Client",
+    "CONTRACTOR": "Contractor",
+    "ADVISOR": "Advisor",
+    "plural": {
+      "ADMIN": "Admins",
+      "CLIENT": "Clients",
+      "CONTRACTOR": "Contractors",
+      "ADVISOR": "Advisors"
+    }
+  },
+  "status": {
+    "project": {
+      "PENDING_FEE": "Awaiting fee",
+      "IN_PROGRESS": "In progress",
+      "COMPLETED": "Completed",
+      "CANCELLED": "Cancelled"
+    },
+    "milestone": {
+      "PENDING": "In progress",
+      "READY_FOR_INSPECTION": "Awaiting inspection",
+      "FIX_REQUIRED": "Fix required",
+      "APPROVED": "Approved"
+    },
+    "report": {
+      "APPROVED": "Approved",
+      "REJECTED": "Fix required"
+    }
+  },
+  "fee": {
+    "paid": "Fee paid",
+    "unpaid": "Fee unpaid",
+    "awaitingConfirmation": "Payment reported"
+  },
+  "fields": {
+    "name": "Name",
+    "fullName": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "company": "Company / workshop",
+    "role": "Role",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "project": "Project",
+    "projectTitle": "Project name",
+    "description": "Description",
+    "location": "Area / city",
+    "address": "Address",
+    "contractValue": "Contract value (EGP)",
+    "phaseTitle": "Phase name",
+    "dueDate": "Target date"
+  },
+  "errors": {
+    "UNAUTHORIZED": "Your session has ended. Please sign in again.",
+    "FORBIDDEN": "You don't have permission to do this.",
+    "NOT_FOUND": "We couldn't find that item. It may have been deleted.",
+    "VALIDATION": "Please check the information you entered.",
+    "DUPLICATE": "This already exists.",
+    "SERVER": "Something went wrong on our side. Please try again.",
+    "NETWORK": "Can't reach the server. Check your connection and try again.",
+    "INVALID_CREDENTIALS": "Wrong email or password.",
+    "ACCOUNT_DISABLED": "This account is disabled. Please contact Salimni.",
+    "EMAIL_TAKEN": "An account with this email already exists.",
+    "RATE_LIMITED": "Too many attempts. Please wait a few minutes and try again.",
+    "SETUP_DONE": "Setup is already complete. Please sign in.",
+    "SIGNUP_DISABLED": "New sign-ups are closed. Please contact Salimni to open an account.",
+    "CANNOT_CHANGE_SELF": "You can't disable, demote or delete your own account.",
+    "USER_IN_USE": "This user is linked to projects or reports. Disable the account instead of deleting it.",
+    "INVALID_PERSON": "One of the selected people is not valid or is disabled.",
+    "ALREADY_PAID": "This fee is already paid.",
+    "INVALID_STATE": "This action isn't possible in the current status. Refresh the page and try again.",
+    "FEE_UNPAID": "Inspections start once the client's advisory fee is confirmed.",
+    "NOTES_REQUIRED": "Please describe what needs to be fixed.",
+    "TOO_MANY_FILES": "Too many photos in one report.",
+    "FILE_TYPE": "This file type isn't allowed.",
+    "FILE_TOO_LARGE": "This file is too large.",
+    "WRONG_PASSWORD": "Your current password is incorrect.",
+    "PASSWORD_SHORT": "Password must be at least 8 characters.",
+    "PASSWORD_MISMATCH": "The passwords don't match."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "The page you're looking for doesn't exist or you don't have access to it.",
+    "home": "Back to home"
+  },
+  "errorPage": {
+    "title": "Something went wrong",
+    "text": "We couldn't load this page. Please try again in a moment.",
+    "retry": "Try again"
+  },
+  "landing": {
+    "nav": {
+      "how": "How it works",
+      "roles": "Who it's for"
+    },
+    "badge": "Independent quality control for custom kitchens",
+    "title": "Your kitchen, built right — phase by phase.",
+    "subtitle": "Salimni stands between you and your kitchen manufacturer. Our advisors inspect every phase on-site, so you only release payments for work that passes.",
+    "ctaStart": "Create a client account",
+    "goToDashboard": "Go to my dashboard",
+    "bullets": {
+      "b1": "On-site inspections",
+      "b2": "Photo reports for every phase",
+      "b3": "Follow progress live"
+    },
+    "demo": {
+      "project": "Your project",
+      "title": "Modern oak kitchen",
+      "p1": "Design & materials",
+      "p1State": "Approved by advisor",
+      "p2": "Wood cutting",
+      "p2State": "Approved by advisor",
+      "p3": "Assembly",
+      "p3State": "Inspection today",
+      "p4": "Painting & finishing",
+      "p4State": "Next"
+    },
+    "how": {
+      "kicker": "How it works",
+      "title": "Four steps to a kitchen without surprises",
+      "subtitle": "One clear process for you, your manufacturer and our quality advisors.",
+      "s1": "Sign & activate",
+      "s1Text": "We register your contract and its phases. Paying the advisory fee activates Salimni's protection.",
+      "s2": "The manufacturer builds",
+      "s2Text": "When a phase is finished, the manufacturer asks for an inspection right from the platform.",
+      "s3": "We inspect on-site",
+      "s3Text": "An advisor visits, checks every item against your contract and uploads a photo report.",
+      "s4": "Pay with confidence",
+      "s4Text": "Approved phase? Release the next payment. Defect found? The manufacturer fixes it first."
+    },
+    "roles": {
+      "kicker": "One platform, three sides",
+      "title": "Everyone sees the same truth",
+      "client": "Clients",
+      "client1": "See every phase of your kitchen in one timeline",
+      "client2": "Read inspection reports with photos",
+      "client3": "Know exactly when it's safe to pay",
+      "contractor": "Manufacturers",
+      "contractor1": "Request inspections the moment a phase is done",
+      "contractor2": "Get clear, written defect lists",
+      "contractor3": "Build trust with every approved phase",
+      "advisor": "Salimni advisors",
+      "advisor1": "Daily route of scheduled visits",
+      "advisor2": "Checklists, notes and photos from your phone",
+      "advisor3": "Approve or reject in one tap"
+    },
+    "cta": {
+      "title": "Building a kitchen soon?",
+      "text": "Open a free account and our team will set up your project with you."
+    }
+  },
+  "auth": {
+    "signIn": "Sign in",
+    "welcomeBack": "Welcome back",
+    "signInText": "Sign in to follow your projects and inspections.",
+    "noAccount": "New to Salimni?",
+    "haveAccount": "Already have an account?",
+    "createAccount": "Create account",
+    "registerTitle": "Create your client account",
+    "registerText": "Follow your kitchen project, inspection reports and payments in one place.",
+    "passwordHint": "At least 8 characters.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "forgotHint": "Forgot your password? Contact Salimni support and we'll reset it for you.",
+    "sideTitle": "Quality you can see, at every phase.",
+    "side": {
+      "p1": "Independent advisors inspect your kitchen on-site",
+      "p2": "Photo reports for every phase, in your pocket",
+      "p3": "Pay only for work that passed inspection"
+    }
+  },
+  "setup": {
+    "title": "Set up Salimni",
+    "text": "Create the first administrator account. You'll use it to add advisors, contractors, clients and projects.",
+    "hint": "This page only works once. After the first admin exists, it is closed automatically.",
+    "submit": "Create admin account",
+    "done": "Setup is complete. An administrator account already exists.",
+    "firstRunTitle": "First time here?",
+    "firstRunLink": "Create the administrator account"
+  },
+  "account": {
+    "title": "My account",
+    "subtitle": "Your profile details and password.",
+    "profile": "Profile",
+    "password": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "changePassword": "Change password",
+    "passwordChanged": "Password changed"
+  },
+  "project": {
+    "progress": "Progress",
+    "phasesDone": "{done} of {total} phases",
+    "currentPhase": "Current phase",
+    "allApproved": "All phases approved",
+    "contractValue": "Contract value",
+    "fee": "Advisory fee",
+    "advisoryFee": "Salimni fee ({percent}%)",
+    "startDate": "Start date",
+    "expectedEnd": "Expected delivery",
+    "completedOn": "Completed on",
+    "contract": "Contract",
+    "noContract": "No contract uploaded yet",
+    "leadAdvisor": "Lead advisor",
+    "phases": "Manufacturing phases",
+    "phasesSubtitle": {
+      "CLIENT": "Every phase is inspected before it's approved.",
+      "CONTRACTOR": "Request an inspection when a phase is finished.",
+      "ADVISOR": "Inspection history for each phase."
+    }
+  },
+  "timeline": {
+    "empty": "No phases have been added yet.",
+    "current": "Current phase",
+    "due": "Target {date}",
+    "scheduled": "Inspection {date}",
+    "requested": "Inspection requested {date}",
+    "approvedOn": "Approved {date}",
+    "contractorNote": "Contractor note",
+    "showOlder": "Show {count} earlier inspection(s)",
+    "hideOlder": "Hide earlier inspections"
+  },
+  "reports": {
+    "inspectedBy": "Inspected by {name}",
+    "checklistResult": "Checklist: {passed}/{total} passed",
+    "emptyTitle": "No inspection reports yet",
+    "allProjects": "All projects"
+  },
+  "photos": {
+    "open": "Open photo",
+    "previous": "Previous photo",
+    "next": "Next photo"
+  },
+  "activity": {
+    "title": "Recent activity",
+    "empty": "Nothing has happened yet.",
+    "PROJECT_CREATED": "Project “{project}” was created",
+    "FEE_PAID": "Advisory fee for “{project}” confirmed — the project is now active",
+    "PAYMENT_NOTICE": "{actor} reported paying the fee for “{project}”",
+    "CONTRACT_UPLOADED": "Contract uploaded for “{project}”",
+    "INSPECTION_REQUESTED": "{actor} requested an inspection of “{milestone}” ({project})",
+    "REINSPECTION_REQUESTED": "{actor} fixed “{milestone}” and requested a re-inspection ({project})",
+    "INSPECTION_SCHEDULED": "Inspection of “{milestone}” scheduled ({project})",
+    "INSPECTION_APPROVED": "{actor} approved “{milestone}” ({project})",
+    "INSPECTION_REJECTED": "{actor} found issues in “{milestone}” — fix required ({project})",
+    "PROJECT_COMPLETED": "“{project}” is complete — all phases approved",
+    "PROJECT_CANCELLED": "“{project}” was cancelled"
+  },
+  "admin": {
+    "dashboard": {
+      "title": "Hello, {name}",
+      "subtitle": "Here's what's happening across Salimni today.",
+      "recentProjects": "Recent projects"
+    },
+    "stats": {
+      "active": "Active projects",
+      "completedHint": "{count} completed",
+      "awaitingFee": "Awaiting fee",
+      "outstanding": "{amount} outstanding",
+      "inspections": "Waiting for inspection",
+      "unassignedHint": "{count} not assigned yet",
+      "collected": "Fees collected"
+    },
+    "attention": {
+      "title": "Needs your attention",
+      "none": "All clear — nothing needs your attention right now.",
+      "notices": "{count} client payment(s) reported — confirm them",
+      "unassigned": "{count} inspection(s) need an advisor",
+      "fix": "{count} phase(s) waiting for contractor fixes"
+    },
+    "projects": {
+      "title": "Projects",
+      "subtitle": "All kitchen contracts, their fees and progress.",
+      "new": "New project",
+      "newSubtitle": "The advisory fee is calculated automatically from the contract value.",
+      "create": "Create project",
+      "created": "Project created",
+      "search": "Search projects, clients…",
+      "emptyTitle": "No projects yet",
+      "emptyText": "Create the first project to start tracking a kitchen.",
+      "titlePlaceholder": "e.g. Modern oak kitchen — Fifth Settlement",
+      "locationPlaceholder": "e.g. New Cairo",
+      "addClientFirst": "No clients yet — add one first",
+      "feePreview": "Salimni fee ({percent}%): {amount}",
+      "feeLocked": "The fee is already paid, so it won't change.",
+      "phases": "Manufacturing phases",
+      "phasesHint": "One phase per line, in order. You can edit them later.",
+      "tabs": {
+        "ALL": "All",
+        "PENDING_FEE": "Awaiting fee",
+        "IN_PROGRESS": "In progress",
+        "COMPLETED": "Completed",
+        "CANCELLED": "Cancelled",
+        "NOTICES": "Payments to confirm"
+      }
+    },
+    "project": {
+      "actions": "Project actions",
+      "edit": "Edit project details",
+      "uploadContract": "Upload contract (PDF)",
+      "replaceContract": "Replace contract (PDF)",
+      "contractUploaded": "Contract uploaded",
+      "feeLine": "{amount} ({percent}% of contract value)",
+      "feeHelp": "Mark the fee as paid once you've received it. This activates the project.",
+      "markPaid": "Mark fee as paid",
+      "markUnpaid": "Mark as unpaid",
+      "paidOn": "Paid {date}",
+      "feeConfirmed": "Fee confirmed — project is now active",
+      "noticeTitle": "The client reported a payment",
+      "noticeText": "Reference: {reference} · reported {date}. Check that {amount} was received, then confirm.",
+      "confirmPayment": "Confirm payment received",
+      "statusTitle": "Project status",
+      "markCompleted": "Mark as completed",
+      "reopen": "Reopen project",
+      "cancel": "Cancel project",
+      "delete": "Delete project",
+      "deleted": "Project deleted",
+      "phasesSubtitle": "Add, reorder and schedule inspections for each phase.",
+      "noPhases": "No phases yet. Add the first phase."
+    },
+    "phase": {
+      "add": "Add phase",
+      "edit": "Edit phase",
+      "deleted": "Phase deleted",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "statusHint": "Only change this manually to correct a mistake."
+    },
+    "schedule": {
+      "title": "Schedule inspection",
+      "assign": "Assign advisor",
+      "change": "Change schedule",
+      "when": "Visit date & time",
+      "whenHint": "Cairo time. Optional — the advisor can arrange it.",
+      "save": "Save schedule",
+      "saved": "Inspection scheduled"
+    },
+    "scheduler": {
+      "title": "Inspections",
+      "subtitle": "Dispatch advisors to phases that are ready, and follow up on defects.",
+      "tabs": {
+        "ready": "Waiting for inspection",
+        "fix": "Fix required"
+      },
+      "unassigned": "No advisor yet",
+      "openProject": "Open project",
+      "emptyReady": "No phases are waiting for inspection",
+      "emptyFix": "No phases need fixes",
+      "emptyText": "New requests from contractors will appear here.",
+      "workload": "Advisor workload",
+      "workloadHint": "Assigned inspections waiting to be done",
+      "noAdvisors": "No advisors yet."
+    },
+    "users": {
+      "title": "Users",
+      "subtitle": "Clients, contractors, advisors and admins.",
+      "add": "Add user",
+      "edit": "Edit user",
+      "created": "User created. Share the email and password with them.",
+      "search": "Search name, email, phone…",
+      "you": "You",
+      "disabled": "Disabled",
+      "lastLogin": "Last sign-in",
+      "never": "Never",
+      "passwordHint": "At least 8 characters. Use the key button to generate one.",
+      "newPassword": "New password",
+      "newPasswordHint": "Leave empty to keep the current password.",
+      "generate": "Generate password",
+      "active": "Account active",
+      "activeHint": "Disabled users can't sign in, but their history is kept.",
+      "deleteTitle": "Delete user?",
+      "deleteText": "{name} will be removed permanently. Users linked to projects can only be disabled.",
+      "deleted": "User deleted"
+    },
+    "settings": {
+      "title": "Settings",
+      "subtitle": "Platform-wide options for fees, support and inspections.",
+      "feeTitle": "Fees & payments",
+      "feeSubtitle": "How clients pay the Salimni advisory fee.",
+      "feePercent": "Advisory fee (%)",
+      "feeHint": "Applies to new projects only. Existing projects keep their fee.",
+      "paymentInstructions": "Payment instructions for clients",
+      "paymentHint": "Shown to clients when they pay (bank account, InstaPay, wallet…).",
+      "paymentPlaceholder": "e.g. Bank transfer to: … / InstaPay: …",
+      "supportTitle": "Support & sign-up",
+      "supportSubtitle": "Contact details shown to clients and on the website.",
+      "signup": "Allow clients to create accounts",
+      "signupHint": "When off, only admins can add new clients.",
+      "phasesTitle": "Default phases",
+      "phasesSubtitle": "Pre-filled when you create a new project.",
+      "checklistTitle": "Inspection checklist",
+      "checklistSubtitle": "Items advisors check at every inspection.",
+      "listHint": "One item per line. Leave empty to use the built-in list shown in grey."
+    },
+    "confirm": {
+      "deleteProject": {
+        "title": "Delete this project?",
+        "text": "“{name}” and all its phases, reports, photos and contract will be deleted permanently.",
+        "button": "Delete project"
+      },
+      "deletePhase": {
+        "title": "Delete this phase?",
+        "text": "“{name}” and its inspection reports will be deleted permanently.",
+        "button": "Delete phase"
+      },
+      "cancel": {
+        "title": "Cancel this project?",
+        "text": "“{name}” will be marked as cancelled. You can reopen it later.",
+        "button": "Cancel project"
+      },
+      "unpay": {
+        "title": "Mark the fee as unpaid?",
+        "text": "“{name}” will go back to “Awaiting fee” and contractors can't request inspections until it's paid.",
+        "button": "Mark as unpaid"
+      }
+    }
+  },
+  "client": {
+    "dashboard": {
+      "title": "Welcome, {name}",
+      "subtitle": "The latest on your kitchen, phase by phase."
+    },
+    "stats": {
+      "projects": "My projects",
+      "approved": "Phases approved",
+      "waiting": "Awaiting inspection",
+      "due": "Fees due"
+    },
+    "yourProjects": "Your projects",
+    "latestReports": "Latest inspection reports",
+    "noReports": "Inspection reports will appear here after each advisor visit.",
+    "noProjectsTitle": "No projects yet",
+    "noProjectsText": "Once you sign your kitchen contract, the Salimni team will add your project here. Questions? Contact us.",
+    "feeDueTitle": "Advisory fee due",
+    "feeDueText": "Pay the Salimni advisory fee to activate inspections for this project.",
+    "feeDueSummary": "{count} project(s) waiting for the advisory fee ({amount}). Inspections start once it's paid.",
+    "feeNotified": "Thanks — we received your payment notice and will confirm it shortly.",
+    "goToBilling": "Go to payments",
+    "projects": {
+      "title": "My projects",
+      "subtitle": "Open a project to see every phase and its inspections."
+    },
+    "reports": {
+      "title": "Inspection reports",
+      "subtitle": "Every report written by your Salimni advisors, with photos."
+    },
+    "billing": {
+      "title": "Payments",
+      "subtitle": "Your Salimni advisory fees and their status.",
+      "emptyTitle": "Nothing to pay",
+      "emptyText": "Fees appear here once your project is created.",
+      "payNow": "Pay advisory fee",
+      "payTitle": "Pay the advisory fee",
+      "amountDue": "Amount due",
+      "howToPay": "How to pay",
+      "noInstructions": "Contact Salimni support for payment details.",
+      "reference": "Transfer / receipt reference",
+      "referenceHint": "After paying, enter the reference number so we can match your payment.",
+      "sendNotice": "I've paid",
+      "noticeSent": "Thanks! We'll confirm your payment shortly.",
+      "awaiting": "Payment reported — waiting for confirmation",
+      "updateReference": "Update reference",
+      "paidOn": "Paid on",
+      "reportedOn": "Reported",
+      "protectionActive": "Salimni protection is active for this project.",
+      "summary": "Summary",
+      "totalPaid": "Total paid",
+      "totalDue": "Total due",
+      "whyTitle": "What does the fee cover?",
+      "whyText": "On-site inspection of every manufacturing phase by an independent advisor, written photo reports, and follow-up until every defect is fixed.",
+      "questions": "Questions about payment?"
+    }
+  },
+  "contractor": {
+    "dashboard": {
+      "title": "Hello, {name}",
+      "subtitle": "Your Salimni projects and what needs doing next."
+    },
+    "stats": {
+      "active": "Active projects",
+      "waiting": "Awaiting inspection",
+      "fix": "Fixes required",
+      "completed": "Completed projects"
+    },
+    "myProjects": "My projects",
+    "nextSteps": "Next steps",
+    "nothingToDo": "Nothing to do right now.",
+    "nextPhase": "Next: finish “{phase}”, then request an inspection",
+    "fixNeeded": "Fix required on “{phase}”",
+    "waitingFor": "Waiting for inspection of “{phase}”",
+    "viewDefect": "See defects",
+    "noProjectsTitle": "No projects assigned yet",
+    "noProjectsText": "When Salimni assigns you to a kitchen project, it will appear here.",
+    "requestInspection": "Request inspection",
+    "requestReinspection": "Fixed — request re-inspection",
+    "requestText": "Confirm the phase is finished and ready for the Salimni advisor to inspect.",
+    "reinspectionText": "Confirm every issue in the defect report is fixed. The advisor will inspect again.",
+    "noteLabel": "Note for the advisor",
+    "noteHint": "Optional — e.g. best visiting time or what was fixed.",
+    "send": "Send request",
+    "requestSent": "Request sent — Salimni will schedule the inspection",
+    "notActiveTitle": "Project not active yet",
+    "notActiveText": "Inspections open once the client's advisory fee is confirmed.",
+    "notActiveList": "Inspections open once the client's fee is confirmed for: {projects}.",
+    "requests": {
+      "title": "Inspection requests",
+      "subtitle": "Tell Salimni when a phase is finished and ready for inspection."
+    },
+    "inProgress": "Phases in progress",
+    "awaiting": "Awaiting inspection",
+    "noPendingTitle": "No phases in progress",
+    "noPendingText": "All phases are either requested, approved or waiting for fixes.",
+    "noWaiting": "No inspections requested right now.",
+    "defects": {
+      "title": "Defects to fix",
+      "subtitle": "Phases that failed inspection. Fix them, then request a re-inspection."
+    },
+    "noDefectsTitle": "No defects — great work!",
+    "noDefectsText": "None of your phases need fixes right now.",
+    "noReportDetails": "No report details available.",
+    "afterFix": "Fixed everything listed above?"
+  },
+  "advisor": {
+    "dashboard": {
+      "title": "Good day, {name}",
+      "subtitle": "{date}"
+    },
+    "stats": {
+      "mine": "Assigned to me",
+      "open": "Unassigned in queue",
+      "week": "My reports (7 days)",
+      "defects": "Defects found (7 days)"
+    },
+    "today": "Today's visits",
+    "upcoming": "Upcoming",
+    "unscheduled": "Assigned, not scheduled yet",
+    "noVisitsToday": "No visits scheduled for today",
+    "noVisitsTodayText": "Check the inspection queue for phases that need an advisor.",
+    "startInspection": "Start inspection",
+    "directions": "Directions",
+    "queue": {
+      "title": "Inspection queue",
+      "subtitle": "Phases that contractors marked as finished.",
+      "mine": "Assigned to me",
+      "unassigned": "Unassigned",
+      "all": "All",
+      "emptyTitle": "Nothing here",
+      "emptyText": "No phases are waiting in this list."
+    },
+    "form": {
+      "previous": "Earlier inspections of this phase",
+      "previousHint": "Check that previously reported issues are fixed.",
+      "checklist": "Checklist",
+      "checklistProgress": "{done} of {total} answered",
+      "allPassed": "All passed",
+      "pass": "Pass",
+      "fail": "Fail",
+      "notes": "Findings & notes",
+      "notesHint": "Required when rejecting: list exactly what must be fixed.",
+      "photos": "Photos",
+      "takePhoto": "Camera",
+      "addPhotos": "Gallery",
+      "photosHint": "Up to {max} photos. They're compressed automatically.",
+      "maxPhotos": "You can attach up to {max} photos.",
+      "answerAll": "Please answer every checklist item.",
+      "failedWarning": "{count} checklist item(s) failed. Usually that means rejecting the phase.",
+      "approve": "Approve phase",
+      "reject": "Reject — fix required",
+      "approvedToast": "Phase approved — report sent",
+      "rejectedToast": "Report sent — the contractor will fix the issues",
+      "notOpenTitle": "This phase isn't waiting for an inspection",
+      "notOpenText": "It may have been inspected already, or the project isn't active."
+    },
+    "reports": {
+      "title": "My reports",
+      "subtitle": "Every inspection report you've submitted.",
+      "empty": "Reports you submit will appear here."
+    }
+  }
+}

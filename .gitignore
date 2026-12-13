@@ -1,3 +1,19 @@
-node_modules
-.env
+# dependencies
+/node_modules
+
+# next.js build output
+/.next/
+/out/
+
+# deploy package created by `npm run package`
+/dist/
+
+# misc
 .DS_Store
+*.pem
+npm-debug.log*
+
+# env files: never commit secrets
+.env
+.env.*
+!.env.example
