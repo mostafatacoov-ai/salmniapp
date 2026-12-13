@@ -20,14 +20,16 @@ const PROJECT = {
 
 const ROLE = { ADMIN: "ink", CLIENT: "teal", CONTRACTOR: "amber", ADVISOR: "green" };
 
-export function MilestoneStatus({ status }) {
+// `notStarted`: a PENDING stage nobody is working on yet (a later stage, or the project isn't active).
+export function MilestoneStatus({ status, notStarted }) {
   const { t } = useT();
+  const idle = notStarted && status === "PENDING";
   const cfg = MILESTONE[status] || MILESTONE.PENDING;
-  const Icon = cfg.icon;
+  const Icon = idle ? Clock : cfg.icon;
   return (
     <Badge tone={cfg.tone}>
       <Icon className="size-3.5" />
-      {t(`status.milestone.${status}`)}
+      {t(idle ? "status.milestone.NOT_STARTED" : `status.milestone.${status}`)}
     </Badge>
   );
 }

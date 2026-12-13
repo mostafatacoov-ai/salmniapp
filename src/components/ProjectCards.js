@@ -149,7 +149,7 @@ export function ProjectListCard({ project, href }) {
             <p className="text-xs text-slate-500">{t("project.currentPhase")}</p>
             <p className="truncate text-sm font-semibold text-slate-800">{p.current.title}</p>
           </div>
-          <MilestoneStatus status={p.current.status} />
+          <MilestoneStatus status={p.current.status} notStarted={project.status !== "IN_PROGRESS"} />
         </div>
       )}
 

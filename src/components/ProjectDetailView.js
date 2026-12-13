@@ -55,7 +55,7 @@ export function ProjectDetailView({ detail, role, backHref, backLabel }) {
         <Card>
           <CardHeader title={t("project.phases")} subtitle={t(`project.phasesSubtitle.${role}`)} icon={ListChecks} />
           <div className="p-5">
-            <ProjectTimeline milestones={milestones} reports={reports} actions={actions} />
+            <ProjectTimeline milestones={milestones} reports={reports} actions={actions} projectStatus={project.status} />
           </div>
         </Card>
       </div>

@@ -37,7 +37,7 @@ function MilestoneReports({ reports }) {
 
 // Vertical list of a project's phases with their inspection results.
 // `actions(milestone)` lets a page add role-specific buttons to each phase.
-export function ProjectTimeline({ milestones, reports = [], actions, emptyText }) {
+export function ProjectTimeline({ milestones, reports = [], actions, emptyText, projectStatus }) {
   const { t, lang } = useT();
   const currentId = milestones.find((m) => m.status !== "APPROVED")?._id;
 
@@ -70,7 +70,7 @@ export function ProjectTimeline({ milestones, reports = [], actions, emptyText }
                   {isCurrent && <p className="mb-0.5 text-xs font-bold uppercase tracking-wide text-primary">{t("timeline.current")}</p>}
                   <h3 className="font-bold text-ink">{m.title}</h3>
                 </div>
-                <MilestoneStatus status={m.status} />
+                <MilestoneStatus status={m.status} notStarted={!isCurrent || (projectStatus && projectStatus !== "IN_PROGRESS")} />
               </div>
 
               {m.description && <p className="mt-1.5 whitespace-pre-wrap text-sm text-slate-600">{m.description}</p>}

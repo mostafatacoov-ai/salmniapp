@@ -67,7 +67,8 @@
       "PENDING": "قيد التنفيذ",
       "READY_FOR_INSPECTION": "بانتظار المعاينة",
       "FIX_REQUIRED": "مطلوب إصلاح",
-      "APPROVED": "معتمدة"
+      "APPROVED": "معتمدة",
+      "NOT_STARTED": "لم تبدأ بعد"
     },
     "report": {
       "APPROVED": "معتمدة",

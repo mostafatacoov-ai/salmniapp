@@ -157,18 +157,6 @@ export default function UsersClient({ users, meId, newRole }) {
     if (ok) setDeleting(null);
   };
 
-  const copyPassword = async () => {
-    if (!form.password) return;
-    try {
-      await navigator.clipboard.writeText(form.password);
-      setCopied(true);
-      toast.success(t("common.copied"));
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Clipboard API unavailable in non-secure context
-    }
-  };
-
   return (
     <>
       <div className="mb-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">

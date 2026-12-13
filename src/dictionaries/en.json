@@ -67,7 +67,8 @@
       "PENDING": "In progress",
       "READY_FOR_INSPECTION": "Awaiting inspection",
       "FIX_REQUIRED": "Fix required",
-      "APPROVED": "Approved"
+      "APPROVED": "Approved",
+      "NOT_STARTED": "Not started"
     },
     "report": {
       "APPROVED": "Approved",

@@ -253,7 +253,7 @@ export default function ProjectAdminClient({ detail, people, feePercent }) {
               }
             />
             <div className="p-5">
-              <ProjectTimeline milestones={milestones} reports={reports} actions={phaseActions} emptyText={t("admin.project.noPhases")} />
+              <ProjectTimeline milestones={milestones} reports={reports} actions={phaseActions} emptyText={t("admin.project.noPhases")} projectStatus={project.status} />
             </div>
           </Card>
         </div>
