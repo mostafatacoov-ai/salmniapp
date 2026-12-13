@@ -20,11 +20,11 @@ import { cn } from "./ui";
 const ICONS = {
   PROJECT_CREATED: [FilePlus2, "bg-primary-50 text-primary"],
   FEE_PAID: [Wallet, "bg-emerald-50 text-emerald-600"],
-  PAYMENT_NOTICE: [Wallet, "bg-sky-50 text-sky-600"],
+  PAYMENT_NOTICE: [Wallet, "bg-primary-50 text-primary"],
   CONTRACT_UPLOADED: [FileText, "bg-slate-100 text-slate-600"],
   INSPECTION_REQUESTED: [Hourglass, "bg-amber-50 text-amber-600"],
   REINSPECTION_REQUESTED: [RotateCcw, "bg-amber-50 text-amber-600"],
-  INSPECTION_SCHEDULED: [CalendarClock, "bg-violet-50 text-violet-600"],
+  INSPECTION_SCHEDULED: [CalendarClock, "bg-slate-100 text-ink"],
   INSPECTION_APPROVED: [CheckCircle2, "bg-emerald-50 text-emerald-600"],
   INSPECTION_REJECTED: [XCircle, "bg-red-50 text-red-600"],
   PROJECT_COMPLETED: [PartyPopper, "bg-emerald-50 text-emerald-600"],

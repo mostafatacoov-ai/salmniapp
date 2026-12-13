@@ -25,7 +25,7 @@ export default async function AdminDashboard({ params }) {
     notices.length > 0 && {
       key: "notices",
       icon: Wallet,
-      tone: "text-sky-600 bg-sky-50",
+      tone: "text-primary bg-primary-50",
       text: t("admin.attention.notices", { count: notices.length }),
       href: `/${lang}/admin/projects?filter=notices`,
     },
@@ -78,7 +78,7 @@ export default async function AdminDashboard({ params }) {
           value={formatNumber(stats.readyForInspection, lang)}
           hint={t("admin.stats.unassignedHint", { count: formatNumber(stats.unassignedInspections, lang) })}
           icon={CalendarClock}
-          tone="violet"
+          tone="ink"
           href={`/${lang}/admin/scheduler`}
         />
         <Stat label={t("admin.stats.collected")} value={formatMoney(stats.feesCollected, lang)} icon={Wallet} tone="green" />
@@ -96,7 +96,7 @@ export default async function AdminDashboard({ params }) {
                       <span className={`grid size-9 place-items-center rounded-xl ${a.tone}`}>
                         <a.icon className="size-4" />
                       </span>
-                      <span className="flex-1 text-sm font-medium text-slate-700">{a.text}</span>
+                      <span className="flex-1 text-sm font-semibold text-slate-700">{a.text}</span>
                       <ArrowRight className="size-4 text-slate-400 rtl:rotate-180" />
                     </Link>
                   </li>

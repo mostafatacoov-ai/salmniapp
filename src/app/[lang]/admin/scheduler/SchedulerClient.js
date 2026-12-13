@@ -84,8 +84,8 @@ export default function SchedulerClient({ milestones, advisors, initialTab }) {
           <ul className="divide-y divide-slate-100">
             {workload.map((a) => (
               <li key={a._id} className="flex items-center justify-between px-5 py-3 text-sm">
-                <span className="font-medium text-slate-700">{a.name}</span>
-                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", a.count ? "bg-violet-50 text-violet-700" : "bg-slate-100 text-slate-500")}>
+                <span className="font-semibold text-slate-700">{a.name}</span>
+                <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-bold", a.count ? "bg-slate-100 text-ink" : "bg-slate-100 text-slate-500")}>
                   {formatNumber(a.count, lang)}
                 </span>
               </li>

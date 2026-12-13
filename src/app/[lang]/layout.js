@@ -1,14 +1,14 @@
-import { Cairo, Inter } from "next/font/google";
+import { Cairo } from "next/font/google";
 import { getDictionary } from "@/lib/dictionaries";
 import { TranslationProvider } from "@/components/TranslationProvider";
 import { ToastProvider } from "@/components/Toast";
 import "../globals.css";
 
-const inter = Inter({ subsets: ["latin"], display: "swap" });
-const cairo = Cairo({ subsets: ["arabic", "latin"], display: "swap" });
+// Cairo is the brand typeface for Arabic and display text (400 body, 600 labels, 700 headers, 800 headlines).
+const cairo = Cairo({ subsets: ["arabic", "latin"], display: "swap", variable: "--font-cairo" });
 
 export const viewport = {
-  themeColor: "#0097a7",
+  themeColor: "#ffffff",
 };
 
 export async function generateMetadata({ params }) {
@@ -27,7 +27,7 @@ export default async function RootLayout({ children, params }) {
 
   return (
     <html lang={lang} dir={lang === "ar" ? "rtl" : "ltr"}>
-      <body className={lang === "ar" ? cairo.className : inter.className}>
+      <body className={cairo.variable}>
         <TranslationProvider dict={dict} lang={lang}>
           <ToastProvider>{children}</ToastProvider>
         </TranslationProvider>

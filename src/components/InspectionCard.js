@@ -68,7 +68,7 @@ export function InspectionCard({ milestone, children, highlight }) {
         {milestone.status === "READY_FOR_INSPECTION" && (
           <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
             {milestone.advisorId ? (
-              <span className="flex items-center gap-1.5 rounded-full bg-violet-50 px-3 py-1 font-semibold text-violet-700">
+              <span className="flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 font-semibold text-ink">
                 <ShieldCheck className="size-4" />
                 {milestone.advisorId.name}
                 {milestone.scheduledFor && ` · ${formatDateTime(milestone.scheduledFor, lang)}`}

@@ -40,7 +40,7 @@ export function ProjectSummary({ project, showParties = true }) {
 
   return (
     <Card className="overflow-hidden">
-      <div className="bg-gradient-to-br from-primary to-primary-dark px-5 py-5 text-white sm:px-6">
+      <div className="bg-brand-gradient px-5 py-5 text-white sm:px-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0">
             <h2 className="text-xl font-extrabold sm:text-2xl">{project.title}</h2>

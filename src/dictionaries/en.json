@@ -1,8 +1,8 @@
 {
   "meta": {
     "brand": "Salimni",
-    "title": "Salimni | Kitchen manufacturing you can trust",
-    "description": "Salimni inspects every phase of your custom kitchen on-site, so you only pay for work that passes."
+    "title": "Salimni | Independent quality control for kitchen manufacturing",
+    "description": "An independent quality inspection platform between homeowners and kitchen manufacturers: every fabrication stage is verified on-site before its payment is released."
   },
   "common": {
     "switchLanguage": "Switch language",
@@ -91,7 +91,7 @@
     "location": "Area / city",
     "address": "Address",
     "contractValue": "Contract value (EGP)",
-    "phaseTitle": "Phase name",
+    "phaseTitle": "Stage name",
     "dueDate": "Target date"
   },
   "errors": {
@@ -137,14 +137,14 @@
       "how": "How it works",
       "roles": "Who it's for"
     },
-    "badge": "Independent quality control for custom kitchens",
-    "title": "Your kitchen, built right — phase by phase.",
-    "subtitle": "Salimni stands between you and your kitchen manufacturer. Our advisors inspect every phase on-site, so you only release payments for work that passes.",
+    "badge": "Independent quality control for kitchen manufacturing",
+    "title": "Your kitchen built right — stage by stage.",
+    "subtitle": "Salimni is an independent third party between you and your kitchen manufacturer. Our consultants verify every fabrication stage on-site before its milestone payment is released, so you only pay for work that passes.",
     "ctaStart": "Create a client account",
     "goToDashboard": "Go to my dashboard",
     "bullets": {
       "b1": "On-site inspections",
-      "b2": "Photo reports for every phase",
+      "b2": "Photo reports for every stage",
       "b3": "Follow progress live"
     },
     "demo": {
@@ -161,36 +161,47 @@
     },
     "how": {
       "kicker": "How it works",
-      "title": "Four steps to a kitchen without surprises",
-      "subtitle": "One clear process for you, your manufacturer and our quality advisors.",
+      "title": "Four steps to a kitchen with no surprises — pay with peace of mind",
+      "subtitle": "One clear process for you, the workshop and your field consultant.",
       "s1": "Sign & activate",
-      "s1Text": "We register your contract and its phases. Paying the advisory fee activates Salimni's protection.",
+      "s1Text": "We register your contract and its stages. Paying the advisory fee activates Salimni's protection.",
       "s2": "The manufacturer builds",
-      "s2Text": "When a phase is finished, the manufacturer asks for an inspection right from the platform.",
+      "s2Text": "When a stage is finished, the manufacturer asks for an inspection right from the platform.",
       "s3": "We inspect on-site",
       "s3Text": "An advisor visits, checks every item against your contract and uploads a photo report.",
-      "s4": "Pay with confidence",
-      "s4Text": "Approved phase? Release the next payment. Defect found? The manufacturer fixes it first."
+      "s4": "Pay with peace of mind",
+      "s4Text": "Approved stage? Release the next payment. Defect found? The manufacturer fixes it first."
     },
     "roles": {
       "kicker": "One platform, three sides",
       "title": "Everyone sees the same truth",
-      "client": "Clients",
-      "client1": "See every phase of your kitchen in one timeline",
+      "client": "Homeowners",
+      "client1": "See every stage of your kitchen in one timeline",
       "client2": "Read inspection reports with photos",
       "client3": "Know exactly when it's safe to pay",
-      "contractor": "Manufacturers",
-      "contractor1": "Request inspections the moment a phase is done",
+      "contractor": "Workshops & manufacturers",
+      "contractor1": "Request inspections the moment a stage is done",
       "contractor2": "Get clear, written defect lists",
-      "contractor3": "Build trust with every approved phase",
-      "advisor": "Salimni advisors",
+      "contractor3": "Build trust with every approved stage",
+      "advisor": "Field consultants",
       "advisor1": "Daily route of scheduled visits",
       "advisor2": "Checklists, notes and photos from your phone",
       "advisor3": "Approve or reject in one tap"
     },
     "cta": {
-      "title": "Building a kitchen soon?",
-      "text": "Open a free account and our team will set up your project with you."
+      "title": "Start your kitchen project — and pay with peace of mind",
+      "text": "Open a free account and the Salimni team will set up your project and its stages with you."
+    },
+    "promise": "Pay with peace of mind",
+    "report": {
+      "kicker": "Transparent reports",
+      "title": "Every stage gets a clear inspection report",
+      "text": "Your consultant checks the stage at the workshop or on-site against your contract, and records the result with a checklist and photos before the payment is approved.",
+      "p1": "A standard checklist for every stage",
+      "p2": "On-site photos attached to the report",
+      "p3": "Written notes on anything to fix",
+      "card": "Inspection report",
+      "photos": "Inspection photos"
     }
   },
   "auth": {
@@ -206,10 +217,10 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "forgotHint": "Forgot your password? Contact Salimni support and we'll reset it for you.",
-    "sideTitle": "Quality you can see, at every phase.",
+    "sideTitle": "Quality you can see, at every stage.",
     "side": {
       "p1": "Independent advisors inspect your kitchen on-site",
-      "p2": "Photo reports for every phase, in your pocket",
+      "p2": "Photo reports for every stage, in your pocket",
       "p3": "Pay only for work that passed inspection"
     }
   },
@@ -234,9 +245,9 @@
   },
   "project": {
     "progress": "Progress",
-    "phasesDone": "{done} of {total} phases",
-    "currentPhase": "Current phase",
-    "allApproved": "All phases approved",
+    "phasesDone": "{done} of {total} stages",
+    "currentPhase": "Current stage",
+    "allApproved": "All stages approved",
     "contractValue": "Contract value",
     "fee": "Advisory fee",
     "advisoryFee": "Salimni fee ({percent}%)",
@@ -246,16 +257,16 @@
     "contract": "Contract",
     "noContract": "No contract uploaded yet",
     "leadAdvisor": "Lead advisor",
-    "phases": "Manufacturing phases",
+    "phases": "Manufacturing stages",
     "phasesSubtitle": {
-      "CLIENT": "Every phase is inspected before it's approved.",
-      "CONTRACTOR": "Request an inspection when a phase is finished.",
-      "ADVISOR": "Inspection history for each phase."
+      "CLIENT": "Every stage is inspected before it's approved.",
+      "CONTRACTOR": "Request an inspection when a stage is finished.",
+      "ADVISOR": "Inspection history for each stage."
     }
   },
   "timeline": {
-    "empty": "No phases have been added yet.",
-    "current": "Current phase",
+    "empty": "No stages have been added yet.",
+    "current": "Current stage",
     "due": "Target {date}",
     "scheduled": "Inspection {date}",
     "requested": "Inspection requested {date}",
@@ -287,7 +298,7 @@
     "INSPECTION_SCHEDULED": "Inspection of “{milestone}” scheduled ({project})",
     "INSPECTION_APPROVED": "{actor} approved “{milestone}” ({project})",
     "INSPECTION_REJECTED": "{actor} found issues in “{milestone}” — fix required ({project})",
-    "PROJECT_COMPLETED": "“{project}” is complete — all phases approved",
+    "PROJECT_COMPLETED": "“{project}” is complete — all stages approved",
     "PROJECT_CANCELLED": "“{project}” was cancelled"
   },
   "admin": {
@@ -310,7 +321,7 @@
       "none": "All clear — nothing needs your attention right now.",
       "notices": "{count} client payment(s) reported — confirm them",
       "unassigned": "{count} inspection(s) need an advisor",
-      "fix": "{count} phase(s) waiting for contractor fixes"
+      "fix": "{count} stage(s) waiting for contractor fixes"
     },
     "projects": {
       "title": "Projects",
@@ -327,8 +338,8 @@
       "addClientFirst": "No clients yet — add one first",
       "feePreview": "Salimni fee ({percent}%): {amount}",
       "feeLocked": "The fee is already paid, so it won't change.",
-      "phases": "Manufacturing phases",
-      "phasesHint": "One phase per line, in order. You can edit them later.",
+      "phases": "Manufacturing stages",
+      "phasesHint": "One stage per line, in order. You can edit them later.",
       "tabs": {
         "ALL": "All",
         "PENDING_FEE": "Awaiting fee",
@@ -359,13 +370,13 @@
       "cancel": "Cancel project",
       "delete": "Delete project",
       "deleted": "Project deleted",
-      "phasesSubtitle": "Add, reorder and schedule inspections for each phase.",
-      "noPhases": "No phases yet. Add the first phase."
+      "phasesSubtitle": "Add, reorder and schedule inspections for each stage.",
+      "noPhases": "No stages yet. Add the first stage."
     },
     "phase": {
-      "add": "Add phase",
-      "edit": "Edit phase",
-      "deleted": "Phase deleted",
+      "add": "Add stage",
+      "edit": "Edit stage",
+      "deleted": "Stage deleted",
       "moveUp": "Move up",
       "moveDown": "Move down",
       "statusHint": "Only change this manually to correct a mistake."
@@ -381,15 +392,15 @@
     },
     "scheduler": {
       "title": "Inspections",
-      "subtitle": "Dispatch advisors to phases that are ready, and follow up on defects.",
+      "subtitle": "Dispatch advisors to stages that are ready, and follow up on defects.",
       "tabs": {
         "ready": "Waiting for inspection",
         "fix": "Fix required"
       },
       "unassigned": "No advisor yet",
       "openProject": "Open project",
-      "emptyReady": "No phases are waiting for inspection",
-      "emptyFix": "No phases need fixes",
+      "emptyReady": "No stages are waiting for inspection",
+      "emptyFix": "No stages need fixes",
       "emptyText": "New requests from contractors will appear here.",
       "workload": "Advisor workload",
       "workloadHint": "Assigned inspections waiting to be done",
@@ -430,7 +441,7 @@
       "supportSubtitle": "Contact details shown to clients and on the website.",
       "signup": "Allow clients to create accounts",
       "signupHint": "When off, only admins can add new clients.",
-      "phasesTitle": "Default phases",
+      "phasesTitle": "Default stages",
       "phasesSubtitle": "Pre-filled when you create a new project.",
       "checklistTitle": "Inspection checklist",
       "checklistSubtitle": "Items advisors check at every inspection.",
@@ -439,13 +450,13 @@
     "confirm": {
       "deleteProject": {
         "title": "Delete this project?",
-        "text": "“{name}” and all its phases, reports, photos and contract will be deleted permanently.",
+        "text": "“{name}” and all its stages, reports, photos and contract will be deleted permanently.",
         "button": "Delete project"
       },
       "deletePhase": {
-        "title": "Delete this phase?",
+        "title": "Delete this stage?",
         "text": "“{name}” and its inspection reports will be deleted permanently.",
-        "button": "Delete phase"
+        "button": "Delete stage"
       },
       "cancel": {
         "title": "Cancel this project?",
@@ -462,11 +473,11 @@
   "client": {
     "dashboard": {
       "title": "Welcome, {name}",
-      "subtitle": "The latest on your kitchen, phase by phase."
+      "subtitle": "The latest on your kitchen, stage by stage."
     },
     "stats": {
       "projects": "My projects",
-      "approved": "Phases approved",
+      "approved": "Stages approved",
       "waiting": "Awaiting inspection",
       "due": "Fees due"
     },
@@ -482,7 +493,7 @@
     "goToBilling": "Go to payments",
     "projects": {
       "title": "My projects",
-      "subtitle": "Open a project to see every phase and its inspections."
+      "subtitle": "Open a project to see every stage and its inspections."
     },
     "reports": {
       "title": "Inspection reports",
@@ -511,7 +522,7 @@
       "totalPaid": "Total paid",
       "totalDue": "Total due",
       "whyTitle": "What does the fee cover?",
-      "whyText": "On-site inspection of every manufacturing phase by an independent advisor, written photo reports, and follow-up until every defect is fixed.",
+      "whyText": "On-site inspection of every manufacturing stage by an independent advisor, written photo reports, and follow-up until every defect is fixed.",
       "questions": "Questions about payment?"
     }
   },
@@ -537,7 +548,7 @@
     "noProjectsText": "When Salimni assigns you to a kitchen project, it will appear here.",
     "requestInspection": "Request inspection",
     "requestReinspection": "Fixed — request re-inspection",
-    "requestText": "Confirm the phase is finished and ready for the Salimni advisor to inspect.",
+    "requestText": "Confirm the stage is finished and ready for the Salimni advisor to inspect.",
     "reinspectionText": "Confirm every issue in the defect report is fixed. The advisor will inspect again.",
     "noteLabel": "Note for the advisor",
     "noteHint": "Optional — e.g. best visiting time or what was fixed.",
@@ -548,19 +559,19 @@
     "notActiveList": "Inspections open once the client's fee is confirmed for: {projects}.",
     "requests": {
       "title": "Inspection requests",
-      "subtitle": "Tell Salimni when a phase is finished and ready for inspection."
+      "subtitle": "Tell Salimni when a stage is finished and ready for inspection."
     },
-    "inProgress": "Phases in progress",
+    "inProgress": "Stages in progress",
     "awaiting": "Awaiting inspection",
-    "noPendingTitle": "No phases in progress",
-    "noPendingText": "All phases are either requested, approved or waiting for fixes.",
+    "noPendingTitle": "No stages in progress",
+    "noPendingText": "All stages are either requested, approved or waiting for fixes.",
     "noWaiting": "No inspections requested right now.",
     "defects": {
       "title": "Defects to fix",
-      "subtitle": "Phases that failed inspection. Fix them, then request a re-inspection."
+      "subtitle": "Stages that failed inspection. Fix them, then request a re-inspection."
     },
     "noDefectsTitle": "No defects — great work!",
-    "noDefectsText": "None of your phases need fixes right now.",
+    "noDefectsText": "None of your stages need fixes right now.",
     "noReportDetails": "No report details available.",
     "afterFix": "Fixed everything listed above?"
   },
@@ -579,20 +590,20 @@
     "upcoming": "Upcoming",
     "unscheduled": "Assigned, not scheduled yet",
     "noVisitsToday": "No visits scheduled for today",
-    "noVisitsTodayText": "Check the inspection queue for phases that need an advisor.",
+    "noVisitsTodayText": "Check the inspection queue for stages that need an advisor.",
     "startInspection": "Start inspection",
     "directions": "Directions",
     "queue": {
       "title": "Inspection queue",
-      "subtitle": "Phases that contractors marked as finished.",
+      "subtitle": "Stages that contractors marked as finished.",
       "mine": "Assigned to me",
       "unassigned": "Unassigned",
       "all": "All",
       "emptyTitle": "Nothing here",
-      "emptyText": "No phases are waiting in this list."
+      "emptyText": "No stages are waiting in this list."
     },
     "form": {
-      "previous": "Earlier inspections of this phase",
+      "previous": "Earlier inspections of this stage",
       "previousHint": "Check that previously reported issues are fixed.",
       "checklist": "Checklist",
       "checklistProgress": "{done} of {total} answered",
@@ -607,12 +618,12 @@
       "photosHint": "Up to {max} photos. They're compressed automatically.",
       "maxPhotos": "You can attach up to {max} photos.",
       "answerAll": "Please answer every checklist item.",
-      "failedWarning": "{count} checklist item(s) failed. Usually that means rejecting the phase.",
-      "approve": "Approve phase",
+      "failedWarning": "{count} checklist item(s) failed. Usually that means rejecting the stage.",
+      "approve": "Approve stage",
       "reject": "Reject — fix required",
-      "approvedToast": "Phase approved — report sent",
+      "approvedToast": "Stage approved — report sent",
       "rejectedToast": "Report sent — the contractor will fix the issues",
-      "notOpenTitle": "This phase isn't waiting for an inspection",
+      "notOpenTitle": "This stage isn't waiting for an inspection",
       "notOpenText": "It may have been inspected already, or the project isn't active."
     },
     "reports": {

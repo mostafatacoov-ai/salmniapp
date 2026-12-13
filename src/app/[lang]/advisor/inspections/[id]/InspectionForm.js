@@ -152,7 +152,7 @@ export default function InspectionForm({ milestone, reports, checklist }) {
       </Link>
 
       <Card className="overflow-hidden">
-        <div className="bg-gradient-to-br from-primary to-primary-dark p-5 text-white sm:p-6">
+        <div className="bg-brand-gradient p-5 text-white sm:p-6">
           <Link href={`/${lang}/advisor/projects/${project._id}`} className="text-sm font-semibold text-white/80 hover:text-white hover:underline">
             {project.title}
           </Link>
@@ -245,7 +245,7 @@ export default function InspectionForm({ milestone, reports, checklist }) {
             <ul className="divide-y divide-slate-100">
               {checklist.map((label, i) => (
                 <li key={i} className="flex flex-col gap-2 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
-                  <span className="text-sm font-medium text-slate-700">{label}</span>
+                  <span className="text-sm font-semibold text-slate-700">{label}</span>
                   <div className="flex shrink-0 gap-1.5">
                     <button
                       type="button"

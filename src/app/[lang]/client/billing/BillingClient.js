@@ -103,11 +103,11 @@ export default function BillingClient({ projects, instructions, support }) {
               )}
             </dl>
             {p.advisoryFeePaid ? (
-              <p className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-medium text-emerald-800">
+              <p className="mt-3 flex items-center gap-2 rounded-xl bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
                 <ShieldCheck className="size-4" /> {t("client.billing.protectionActive")}
               </p>
             ) : p.paymentNotifiedAt ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-sky-50 p-3 text-sm text-sky-800">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-primary-50 p-3 text-sm text-primary-dark">
                 <span className="flex items-center gap-2">
                   <Clock className="size-4" /> {t("client.billing.awaiting")}
                 </span>

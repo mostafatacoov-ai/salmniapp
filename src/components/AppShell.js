@@ -85,10 +85,10 @@ function UserMenu({ user }) {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-2 rounded-full py-1 pe-2 ps-1 text-white transition hover:bg-white/10"
+        className="flex items-center gap-2 rounded-full py-1 pe-2 ps-1 text-ink transition hover:bg-slate-100"
         aria-expanded={open}
       >
-        <Avatar name={user.name} className="size-8 bg-white text-primary-dark" />
+        <Avatar name={user.name} className="!size-8" />
         <span className="hidden max-w-[10rem] truncate text-sm font-semibold lg:block">{user.name}</span>
         <ChevronDown className="hidden size-4 opacity-70 lg:block" />
       </button>
@@ -125,11 +125,12 @@ export function AppShell({ user, children }) {
 
   return (
     <div className="flex min-h-screen flex-col pb-20 md:pb-0">
-      <header className="sticky top-0 z-40 bg-primary shadow-md shadow-primary/20">
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="bg-brand-gradient h-1" aria-hidden="true" />
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6">
           <div className="flex min-w-0 items-center gap-6">
-            <Link href={`/${lang}/${items[0]?.href.slice(1) || ""}`} className="shrink-0">
-              <Logo lang={lang} light />
+            <Link href={`/${lang}/${items[0]?.href.slice(1) || ""}`} className="shrink-0" aria-label={t("meta.brand")}>
+              <Logo lang={lang} />
             </Link>
             <nav className="hidden items-center gap-1 md:flex">
               {items.map((item) => {
@@ -141,7 +142,7 @@ export function AppShell({ user, children }) {
                     href={`/${lang}${item.href}`}
                     className={cn(
                       "flex items-center gap-2 rounded-full px-3.5 py-2 text-sm font-semibold transition",
-                      active ? "bg-white text-primary-dark shadow-sm" : "text-white/85 hover:bg-white/15 hover:text-white"
+                      active ? "bg-primary-50 text-primary-dark" : "text-slate-600 hover:bg-slate-100 hover:text-ink"
                     )}
                   >
                     <Icon className="size-4" />
@@ -152,10 +153,10 @@ export function AppShell({ user, children }) {
             </nav>
           </div>
           <div className="flex items-center gap-1 sm:gap-2">
-            <span className="hidden rounded-full bg-white/15 px-3 py-1 text-xs font-bold text-white xl:inline">
+            <span className="hidden rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-ink xl:inline">
               {t(`roles.${user.role}`)}
             </span>
-            <LanguageSwitch className="px-3 py-2 text-white/90 hover:bg-white/15 hover:text-white" />
+            <LanguageSwitch className="px-3 py-2 text-slate-600 hover:bg-slate-100 hover:text-ink" />
             <UserMenu user={user} />
           </div>
         </div>

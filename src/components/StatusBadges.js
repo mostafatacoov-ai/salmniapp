@@ -13,12 +13,12 @@ const MILESTONE = {
 
 const PROJECT = {
   PENDING_FEE: "amber",
-  IN_PROGRESS: "blue",
+  IN_PROGRESS: "teal",
   COMPLETED: "green",
   CANCELLED: "gray",
 };
 
-const ROLE = { ADMIN: "violet", CLIENT: "blue", CONTRACTOR: "amber", ADVISOR: "teal" };
+const ROLE = { ADMIN: "ink", CLIENT: "teal", CONTRACTOR: "amber", ADVISOR: "green" };
 
 export function MilestoneStatus({ status }) {
   const { t } = useT();
@@ -63,7 +63,7 @@ export function FeeBadge({ project }) {
   }
   if (project.paymentNotifiedAt) {
     return (
-      <Badge tone="blue">
+      <Badge tone="teal">
         <Clock className="size-3.5" /> {t("fee.awaitingConfirmation")}
       </Badge>
     );

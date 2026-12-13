@@ -50,7 +50,7 @@ export function ReportView({ report, showPhase = false, compact = false }) {
                 ) : (
                   <X className="mt-0.5 size-4 shrink-0 text-red-600" />
                 )}
-                <span className={item.passed ? "text-slate-600" : "font-medium text-red-800"}>{item.label}</span>
+                <span className={item.passed ? "text-slate-600" : "font-semibold text-red-800"}>{item.label}</span>
               </li>
             ))}
           </ul>
